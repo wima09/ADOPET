@@ -3,12 +3,11 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Pet extends Model
 {
-    use SoftDeletes;
+    use HasFactory;
 
     protected $fillable = [
         'pet_category_id',
@@ -24,13 +23,23 @@ class Pet extends Model
         'status',
     ];
 
-    public function category(): BelongsTo
+    public function category()
     {
         return $this->belongsTo(PetCategory::class, 'pet_category_id');
     }
 
-    public function shelter(): BelongsTo
+    public function shelter()
     {
         return $this->belongsTo(Shelter::class);
     }
+
+
+    public function adoptionApplications()
+    {
+        return $this->hasMany(
+            \App\Models\AdoptionApplication::class,
+            'pet_id'
+        );
+    }
+
 }

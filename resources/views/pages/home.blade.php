@@ -9,7 +9,7 @@
     <div class="container hero-grid">
 
         <div>
-            <span class="eyebrow">🐾 WELCOME TO PAWCARE</span>
+            <span class="eyebrow">🐾 WELCOME TO ADOPET</span>
 
             <h1>
                 Berikan Mereka
@@ -18,7 +18,7 @@
 
             <p>
                 Temukan sahabat terbaikmu melalui layanan
-                adopsi dan perawatan hewan peliharaan PawCare.
+                adopsi dan perawatan hewan peliharaan AdoPet.
                 Karena setiap hewan pantas mendapatkan kasih sayang.
             </p>
 
@@ -89,7 +89,7 @@
 
                     <div class="pet-image">
                         <img
-                            src="{{ $pet->image ?: 'https://placehold.co/600x400?text=PawCare' }}"
+                            src="{{ $pet->image ?: 'https://placehold.co/600x400?text=AdoPet' }}"
                             alt="{{ $pet->name }}">
 
                         <span class="pet-badge">Tersedia</span>
@@ -110,7 +110,7 @@
                             </span>
 
                             <span>
-                                {{ $pet->shelter->name ?? 'PawCare Shelter' }}
+                                {{ $pet->shelter->name ?? 'AdoPet Shelter' }}
                             </span>
                         </div>
 
@@ -187,7 +187,7 @@
 <section class="cta-section">
     <div class="container">
         <h2>Satu Adopsi Bisa Mengubah Sebuah Kehidupan.</h2>
-        <p>Bergabunglah dengan komunitas pecinta hewan PawCare.</p>
+        <p>Bergabunglah dengan komunitas pecinta hewan AdoPet.</p>
         <a href="{{ route('register') }}" class="btn-white">
             Bergabung Sekarang →
         </a>

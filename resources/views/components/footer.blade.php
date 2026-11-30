@@ -4,7 +4,7 @@
 
         <div>
             <a href="{{ route('home') }}" class="brand footer-brand">
-                🐾 PawCare.
+                🐾 AdoPet.
             </a>
 
             <p>
@@ -24,14 +24,14 @@
         <div>
             <h3>Kontak</h3>
             <p>Surabaya, Indonesia</p>
-            <p>hello@pawcare.id</p>
+            <p>hello@AdoPet.id</p>
             <p>+62 812 0000 0000</p>
         </div>
 
     </div>
 
     <div class="container footer-bottom">
-        <p>© {{ date('Y') }} PawCare. All rights reserved.</p>
+        <p>© {{ date('Y') }} AdoPet. All rights reserved.</p>
         <p>Made with ❤️ for every pet.</p>
     </div>
 </footer>

@@ -1,14 +1,14 @@
 
 @extends('layouts.app')
 
-@section('title', 'Tentang PawCare')
+@section('title', 'Tentang AdoPet')
 
 @section('content')
 
 <section class="page-banner">
     <div class="container">
         <span class="eyebrow">ABOUT US</span>
-        <h1>Mengenal PawCare</h1>
+        <h1>Mengenal AdoPet</h1>
         <p>Bersama menciptakan kehidupan lebih baik bagi hewan.</p>
     </div>
 </section>
@@ -26,7 +26,7 @@
             <h2>Setiap Hewan Berhak Mendapatkan Kasih Sayang.</h2>
 
             <p>
-                PawCare adalah sistem layanan adopsi dan perawatan
+                AdoPet adalah sistem layanan adopsi dan perawatan
                 hewan peliharaan yang menghubungkan calon adopter,
                 shelter, dan tenaga profesional perawatan hewan.
             </p>

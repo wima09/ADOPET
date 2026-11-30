@@ -3,7 +3,7 @@
     <div class="container nav-content">
 
         <a href="{{ route('home') }}" class="brand">
-            <span>🐾</span> Paw<span>Care.</span>
+            <span>🐾</span> Ado<span>Pet.</span>
         </a>
 
         <button class="menu-toggle" id="menuToggle">

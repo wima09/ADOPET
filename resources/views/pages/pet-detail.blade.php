@@ -16,7 +16,7 @@
 
             <div class="detail-image">
                 <img
-                    src="{{ $pet->image ?: 'https://placehold.co/800x700?text=PawCare' }}"
+                    src="{{ $pet->image ?: 'https://placehold.co/800x700?text=AdoPet' }}"
                     alt="{{ $pet->name }}">
             </div>
 
@@ -52,7 +52,7 @@
 
                     <div>
                         <span>Shelter</span>
-                        <strong>{{ $pet->shelter->name ?? 'PawCare' }}</strong>
+                        <strong>{{ $pet->shelter->name ?? 'AdoPet' }}</strong>
                     </div>
                 </div>
 

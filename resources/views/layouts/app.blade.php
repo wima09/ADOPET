@@ -1,34 +1,115 @@
 
 <!DOCTYPE html>
-<html lang="id">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title', 'ADOPET') | Pet Adoption & Care</title>
-
-    <meta name="description"
-        content="PawCare membantu proses adopsi dan perawatan hewan peliharaan.">
+    <title>@yield('title', 'ADOPET - Sahabat Terbaik Hewan')</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap"
-        rel="stylesheet">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-    <link rel="stylesheet" href="{{ asset('css/adopet.css') }}">
+    <style>
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #faf9f6;
+            color: #26352d;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: #b8c8ba #f5f5f0;
+        }
+
+        .adopet-container {
+            width: min(1200px, 92%);
+            margin-inline: auto;
+        }
+
+        .adopet-card {
+            background: white;
+            border: 1px solid #eeeee8;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(35, 55, 42, .04);
+        }
+
+        .adopet-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 22px;
+            border-radius: 12px;
+            background: #244c38;
+            color: white;
+            font-weight: 700;
+            transition: .2s ease;
+        }
+
+        .adopet-button:hover {
+            background: #183b2a;
+            transform: translateY(-2px);
+        }
+
+        .adopet-button-outline {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 11px 20px;
+            border: 1px solid #244c38;
+            border-radius: 12px;
+            color: #244c38;
+            font-weight: 700;
+            transition: .2s ease;
+        }
+
+        .adopet-button-outline:hover {
+            background: #edf3ed;
+        }
+
+        input, select, textarea {
+            border-radius: 10px !important;
+        }
+
+        button, a {
+            transition: all .2s ease;
+        }
+    </style>
+
+    @stack('styles')
 </head>
-<body>
 
-    @include('components.navbar')
+<body class="min-h-screen antialiased">
 
-    <main>
+    @hasSection('content')
         @yield('content')
-    </main>
+    @else
+        <div class="min-h-screen bg-[#faf9f6]">
+            @include('layouts.navigation')
 
-    @include('components.footer')
+            @isset($header)
+                <header class="bg-white border-b border-[#eeeee8]">
+                    <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+                        {{ $header }}
+                    </div>
+                </header>
+            @endisset
 
-    <script src="{{ asset('js/adopet.js') }}"></script>
+            <main>
+                {{ $slot }}
+            </main>
+        </div>
+    @endif
 
+    @stack('scripts')
 </body>
 </html>

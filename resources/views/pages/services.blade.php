@@ -1,13 +1,13 @@
 
 @extends('layouts.app')
 
-@section('title', 'Layanan PawCare')
+@section('title', 'Layanan AdoPet')
 
 @section('content')
 
 <section class="page-banner">
     <div class="container">
-        <span class="eyebrow">PAWCARE SERVICES</span>
+        <span class="eyebrow"> ADOPET SERVICES</span>
         <h1>Layanan Perawatan Hewan</h1>
         <p>Perawatan terbaik untuk sahabat kesayanganmu.</p>
     </div>

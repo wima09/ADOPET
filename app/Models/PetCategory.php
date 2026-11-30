@@ -3,17 +3,18 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class PetCategory extends Model
 {
+    use HasFactory;
+
     protected $fillable = [
         'name',
-        'description',
     ];
 
-    public function pets(): HasMany
+    public function pets()
     {
-        return $this->hasMany(Pet::class);
+        return $this->hasMany(Pet::class, 'pet_category_id');
     }
 }

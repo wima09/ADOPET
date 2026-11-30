@@ -1,53 +1,52 @@
-@extends('layouts.app')
+<x-guest-layout>
+    <form method="POST" action="{{ route('register') }}">
+        @csrf
 
-@section('title', 'Registrasi')
+        <!-- Name -->
+        <div>
+            <x-input-label for="name" :value="__('Name')" />
+            <x-text-input id="name" class="block mt-1 w-full" type="text" name="name" :value="old('name')" required autofocus autocomplete="name" />
+            <x-input-error :messages="$errors->get('name')" class="mt-2" />
+        </div>
 
-@section('content')
+        <!-- Email Address -->
+        <div class="mt-4">
+            <x-input-label for="email" :value="__('Email')" />
+            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autocomplete="username" />
+            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+        </div>
 
-<section class="auth-section">
-    <div class="auth-card">
+        <!-- Password -->
+        <div class="mt-4">
+            <x-input-label for="password" :value="__('Password')" />
 
-        <div class="auth-logo">🐾</div>
+            <x-text-input id="password" class="block mt-1 w-full"
+                            type="password"
+                            name="password"
+                            required autocomplete="new-password" />
 
-        <h1>Bergabung dengan PawCare</h1>
-        <p>Buat akun dan mulai perjalananmu bersama PawCare.</p>
+            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        </div>
 
-        <form method="POST" action="{{ route('register') }}">
-            @csrf
+        <!-- Confirm Password -->
+        <div class="mt-4">
+            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
 
-            <label>Nama Lengkap</label>
-            <input type="text" name="name"
-                value="{{ old('name') }}"
-                placeholder="Nama lengkap"
-                required>
+            <x-text-input id="password_confirmation" class="block mt-1 w-full"
+                            type="password"
+                            name="password_confirmation" required autocomplete="new-password" />
 
-            <label>Email</label>
-            <input type="email" name="email"
-                value="{{ old('email') }}"
-                placeholder="Email aktif"
-                required>
+            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
+        </div>
 
-            <label>Password</label>
-            <input type="password" name="password"
-                placeholder="Minimal 8 karakter"
-                required>
+        <div class="flex items-center justify-end mt-4">
+            <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('login') }}">
+                {{ __('Already registered?') }}
+            </a>
 
-            <label>Konfirmasi Password</label>
-            <input type="password" name="password_confirmation"
-                placeholder="Ulangi password"
-                required>
-
-            <button type="submit" class="btn-primary full-button">
-                Buat Akun
-            </button>
-        </form>
-
-        <p class="auth-switch">
-            Sudah memiliki akun?
-            <a href="{{ route('login') }}">Masuk</a>
-        </p>
-
-    </div>
-</section>
-
-@endsection
+            <x-primary-button class="ms-4">
+                {{ __('Register') }}
+            </x-primary-button>
+        </div>
+    </form>
+</x-guest-layout>
