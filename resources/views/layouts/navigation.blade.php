@@ -8,6 +8,7 @@
             ['Hewan', 'management.pets.index', ['management.pets.*']],
             ['Kategori', 'management.categories.index', ['management.categories.*']],
             ['Pengajuan Adopsi', 'shelter.adoptions.index', ['shelter.adoptions.*']],
+            ['Konsultasi', 'consultations.index', ['consultations.*']],
         ],
         'shelter' => [
             ['Dashboard', 'dashboard', ['dashboard']],
@@ -17,6 +18,7 @@
         'doctor' => [
             ['Dashboard', 'dashboard', ['dashboard']],
             ['Jadwal Praktik', 'doctor.availabilities.index', ['doctor.availabilities.*']],
+            ['Konsultasi Masuk', 'consultations.index', ['consultations.*']],
         ],
         default => [
             ['Dashboard', 'dashboard', ['dashboard']],

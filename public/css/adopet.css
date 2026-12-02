@@ -1463,3 +1463,7 @@ button, input, select {
 body { background: var(--cream); }
 .eyebrow { color: var(--brown); }
 .dashboard-card:hover { border-color: var(--brown); }
+.status-completed {
+    background: #F1E6D6;
+    color: #5C3D2A;
+}

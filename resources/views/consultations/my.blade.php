@@ -1,9 +1,19 @@
-
 @extends('layouts.app')
 
 @section('title', 'Riwayat Konsultasi')
 
 @section('content')
+
+@php
+    $statusLabels = [
+        'pending' => 'Menunggu Konfirmasi',
+        'approved' => 'Disetujui',
+        'rejected' => 'Ditolak',
+        'completed' => 'Selesai',
+        'cancelled' => 'Dibatalkan',
+    ];
+@endphp
+
 <section class="section">
     <div class="container">
 
@@ -28,6 +38,12 @@
         @if (session('success'))
             <div class="adoption-consent">
                 <p>{{ session('success') }}</p>
+            </div>
+        @endif
+
+        @if (session('error'))
+            <div class="adoption-consent">
+                <p>{{ session('error') }}</p>
             </div>
         @endif
 
@@ -68,21 +84,30 @@
                     <div class="form-group form-full">
                         <label>Status Pengajuan</label>
 
-                        @php
-                            $statusLabels = [
-                                'pending' => 'Menunggu Konfirmasi',
-                                'approved' => 'Disetujui',
-                                'rejected' => 'Ditolak',
-                                'completed' => 'Selesai',
-                                'cancelled' => 'Dibatalkan',
-                            ];
-                        @endphp
-
-                        <strong>
+                        <span class="status-badge status-{{ $consultation->status }}">
                             {{ $statusLabels[$consultation->status] ?? ucfirst($consultation->status) }}
-                        </strong>
+                        </span>
                     </div>
                 </div>
+
+                @if (in_array($consultation->status, ['pending', 'approved'], true))
+                    <form
+                        action="{{ route('consultations.cancel', $consultation) }}"
+                        method="POST"
+                        style="margin-top: 16px;"
+                    >
+                        @csrf
+                        @method('PATCH')
+
+                        <button
+                            type="submit"
+                            class="btn-outline"
+                            onclick="return confirm('Batalkan konsultasi ini?')"
+                        >
+                            Batalkan Konsultasi
+                        </button>
+                    </form>
+                @endif
 
             </div>
         @empty

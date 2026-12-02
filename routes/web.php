@@ -60,10 +60,16 @@ Route::middleware('auth')->group(function () {
         Route::delete('/availabilities/{availability}', [DoctorAvailabilityController::class, 'destroy'])->name('availabilities.destroy');
     });
 
+    // Konsultasi - Dokter dan Admin
+    Route::get('/consultations', [ConsultationRequestController::class, 'index'])->name('consultations.index');
+    Route::patch('/consultations/{consultation}/status', [ConsultationRequestController::class, 'updateStatus'])->name('consultations.status');
+
     // Konsultasi - Adopter
     Route::get('/consultations/create', [ConsultationRequestController::class, 'create'])->name('consultations.create');
+    Route::get('/consultations/slots', [ConsultationRequestController::class, 'slots'])->name('consultations.slots');
     Route::post('/consultations', [ConsultationRequestController::class, 'store'])->name('consultations.store');
     Route::get('/consultations/my', [ConsultationRequestController::class, 'myRequests'])->name('consultations.my');
+    Route::patch('/consultations/{consultation}/cancel', [ConsultationRequestController::class, 'cancel'])->name('consultations.cancel');
 });
 
 require __DIR__ . '/auth.php';

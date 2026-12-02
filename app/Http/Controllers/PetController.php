@@ -14,11 +14,11 @@ class PetController extends Controller
             ->where('status', 'tersedia');
 
         if ($request->filled('search')) {
-            $search = $request->search;
+            $search = '%' . mb_strtolower($request->search) . '%';
 
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'ilike', "%{$search}%")
-                    ->orWhere('breed', 'ilike', "%{$search}%");
+                $q->whereRaw('LOWER(name) LIKE ?', [$search])
+                    ->orWhereRaw('LOWER(breed) LIKE ?', [$search]);
             });
         }
 
