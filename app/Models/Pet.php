@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Pet extends Model
 {
@@ -12,6 +14,7 @@ class Pet extends Model
     protected $fillable = [
         'pet_category_id',
         'shelter_id',
+        'owner_id',
         'name',
         'breed',
         'gender',
@@ -40,6 +43,17 @@ class Pet extends Model
             \App\Models\AdoptionApplication::class,
             'pet_id'
         );
+    }
+
+
+    public function owner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'owner_id');
+    }
+
+    public function consultationRequests(): HasMany
+    {
+        return $this->hasMany(ConsultationRequest::class, 'pet_id');
     }
 
 }

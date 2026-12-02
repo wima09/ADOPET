@@ -37,13 +37,27 @@
                         Kelola data hewan, kategori, dan pengajuan adopsi
                         dengan lebih mudah melalui satu sistem terintegrasi.
                     </p>
-
+   
                     <div class="mt-7 flex flex-wrap gap-3">
+
+                    @if (auth()->user()->role === 'doctor')
+
+                        <a href="{{ route('doctor.availabilities.index') }}"
+                        class="inline-flex items-center gap-2 bg-[#91A88F] text-white px-5 py-3 rounded-xl font-bold text-sm hover:bg-[#7D997B] transition">
+                            Kelola Jadwal Praktik
+                            <span>→</span>
+                        </a>
+
+                    @else
+
                         <a href="{{ route('pets.index') }}"
-                           class="inline-flex items-center gap-2 bg-[#FAF5EC] text-[#2F5D3A] px-5 py-3 rounded-xl font-bold text-sm hover:bg-[#E8EEE5] transition">
+                        class="inline-flex items-center gap-2 bg-[#FAF5EC] text-[#2F5D3A] px-5 py-3 rounded-xl font-bold text-sm hover:bg-[#E8EEE5] transition">
                             Lihat Data Hewan
                             <span>→</span>
                         </a>
+
+                    @endif
+
                     </div>
                 </div>
             </div>

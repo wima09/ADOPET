@@ -1,0 +1,105 @@
+
+@extends('layouts.app')
+
+@section('title', 'Riwayat Konsultasi')
+
+@section('content')
+<section class="section">
+    <div class="container">
+
+        <div class="form-page-header">
+            <a href="{{ route('dashboard') }}" class="back-link">
+                &larr; Kembali ke Dashboard
+            </a>
+
+            <h1>Riwayat Konsultasi</h1>
+            <p>
+                Pantau seluruh permintaan konsultasi kesehatan hewan
+                yang telah kamu ajukan.
+            </p>
+        </div>
+
+        <div class="form-actions" style="margin-bottom: 24px;">
+            <a href="{{ route('consultations.create') }}" class="btn-primary">
+                + Ajukan Konsultasi
+            </a>
+        </div>
+
+        @if (session('success'))
+            <div class="adoption-consent">
+                <p>{{ session('success') }}</p>
+            </div>
+        @endif
+
+        @forelse ($consultations as $consultation)
+            <div class="pet-form-card" style="margin-bottom: 24px;">
+
+                <div class="form-page-header">
+                    <h3>
+                        {{ $consultation->pet->name ?? 'Hewan tidak tersedia' }}
+                    </h3>
+
+                    <p>
+                        Dokter:
+                        {{ $consultation->doctor->name ?? 'Dokter tidak tersedia' }}
+                    </p>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Tanggal Konsultasi</label>
+                        <p>
+                            {{ $consultation->consultation_date->format('d-m-Y') }}
+                        </p>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Jam Konsultasi</label>
+                        <p>
+                            {{ \Carbon\Carbon::parse($consultation->consultation_time)->format('H:i') }}
+                        </p>
+                    </div>
+
+                    <div class="form-group form-full">
+                        <label>Alasan Konsultasi</label>
+                        <p>{{ $consultation->reason }}</p>
+                    </div>
+
+                    <div class="form-group form-full">
+                        <label>Status Pengajuan</label>
+
+                        @php
+                            $statusLabels = [
+                                'pending' => 'Menunggu Konfirmasi',
+                                'approved' => 'Disetujui',
+                                'rejected' => 'Ditolak',
+                                'completed' => 'Selesai',
+                                'cancelled' => 'Dibatalkan',
+                            ];
+                        @endphp
+
+                        <strong>
+                            {{ $statusLabels[$consultation->status] ?? ucfirst($consultation->status) }}
+                        </strong>
+                    </div>
+                </div>
+
+            </div>
+        @empty
+            <div class="pet-form-card">
+                <h3>Belum Ada Konsultasi</h3>
+                <p>
+                    Kamu belum pernah mengajukan konsultasi.
+                    Silakan ajukan konsultasi jika hewanmu membutuhkan
+                    pemeriksaan atau saran dari dokter.
+                </p>
+
+                <a href="{{ route('consultations.create') }}" class="btn-primary">
+                    Ajukan Konsultasi
+                </a>
+            </div>
+        @endforelse
+
+    </div>
+</section>
+@endsection

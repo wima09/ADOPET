@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['name', 'email', 'password', 'role'])]
 #[Hidden(['password', 'remember_token'])]
@@ -37,5 +38,30 @@ class User extends Authenticatable
             'adopter_id'
         );
     }
+
+    public function doctorAvailabilities(): HasMany
+    {
+        return $this->hasMany(DoctorAvailability::class, 'doctor_id');
+    }
+
+
+    public function pets(): HasMany
+    {
+        return $this->hasMany(Pet::class, 'owner_id');
+    }
+
+
+    // Konsultasi yang diajukan oleh pengguna
+    public function consultationRequests(): HasMany
+    {
+        return $this->hasMany(ConsultationRequest::class, 'user_id');
+    }
+
+    // Konsultasi yang ditangani oleh dokter
+    public function assignedConsultations(): HasMany
+    {
+        return $this->hasMany(ConsultationRequest::class, 'doctor_id');
+    }
+
 }
 
