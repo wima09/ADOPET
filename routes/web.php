@@ -2,15 +2,13 @@
 
 use App\Http\Controllers\AdoptionApplicationController;
 use App\Http\Controllers\ConsultationRequestController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DoctorAvailabilityController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PetCategoryController;
 use App\Http\Controllers\PetController;
 use App\Http\Controllers\PetManagementController;
 use App\Http\Controllers\ProfileController;
-use App\Models\AdoptionApplication;
-use App\Models\Pet;
-use App\Models\PetCategory;
 use Illuminate\Support\Facades\Route;
 
 // Halaman publik
@@ -20,18 +18,10 @@ Route::get('/adopsi/{pet}', [PetController::class, 'show'])->name('pet.detail');
 Route::view('/layanan', 'pages.services')->name('services');
 Route::view('/tentang', 'pages.about')->name('about');
 
-// Dashboard
-Route::get('/dashboard', function () {
-    return view('dashboard', [
-        'totalPets' => Pet::count(),
-        'availablePets' => Pet::where('status', 'tersedia')->count(),
-        'adoptedPets' => Pet::where('status', 'diadopsi')->count(),
-        'totalCategories' => PetCategory::count(),
-        'totalApplications' => AdoptionApplication::count(),
-        'pendingApplications' => AdoptionApplication::where('status', 'pending')->count(),
-        'approvedApplications' => AdoptionApplication::where('status', 'approved')->count(),
-    ]);
-})->middleware(['auth', 'verified'])->name('dashboard');
+// Dashboard (isi berbeda untuk tiap role)
+Route::get('/dashboard', [DashboardController::class, 'index'])
+    ->middleware(['auth', 'verified'])
+    ->name('dashboard');
 
 Route::middleware('auth')->group(function () {
 

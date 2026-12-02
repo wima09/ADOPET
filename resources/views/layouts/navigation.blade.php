@@ -1,3 +1,32 @@
+@php
+    $role = Auth::user()->role;
+
+    // Format: [label, nama route, pola route yang dianggap aktif]
+    $menus = match ($role) {
+        'admin' => [
+            ['Dashboard', 'dashboard', ['dashboard']],
+            ['Hewan', 'management.pets.index', ['management.pets.*']],
+            ['Kategori', 'management.categories.index', ['management.categories.*']],
+            ['Pengajuan Adopsi', 'shelter.adoptions.index', ['shelter.adoptions.*']],
+        ],
+        'shelter' => [
+            ['Dashboard', 'dashboard', ['dashboard']],
+            ['Kelola Hewan', 'management.pets.index', ['management.pets.*']],
+            ['Pengajuan Adopsi', 'shelter.adoptions.index', ['shelter.adoptions.*']],
+        ],
+        'doctor' => [
+            ['Dashboard', 'dashboard', ['dashboard']],
+            ['Jadwal Praktik', 'doctor.availabilities.index', ['doctor.availabilities.*']],
+        ],
+        default => [
+            ['Dashboard', 'dashboard', ['dashboard']],
+            ['Hewan', 'pets.index', ['pets.*']],
+            ['Pengajuan Adopsi', 'adoptions.index', ['adoptions.*']],
+            ['Konsultasi Dokter', 'consultations.create', ['consultations.*']],
+        ],
+    };
+@endphp
+
 <nav x-data="{ open: false }" class="bg-white border-b border-[#E9EDE7] shadow-sm relative z-50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-20">
@@ -21,76 +50,12 @@
 
                 {{-- Desktop Navigation --}}
                 <div class="hidden sm:flex items-center gap-1 sm:ms-10">
-
-                    {{-- Menu Dokter --}}
-                    @if (Auth::user()->role === 'doctor')
-
-                        <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')"
+                    @foreach ($menus as [$label, $routeName, $patterns])
+                        <x-nav-link :href="route($routeName)" :active="request()->routeIs(...$patterns)"
                             class="!border-0 !rounded-xl !px-4 !py-2.5 !text-sm !font-semibold">
-                            Dashboard
+                            {{ $label }}
                         </x-nav-link>
-
-                        <x-nav-link :href="route('doctor.availabilities.index')" :active="request()->routeIs('doctor.availabilities.*')"
-                            class="!border-0 !rounded-xl !px-4 !py-2.5 !text-sm !font-semibold">
-                            Jadwal Praktik
-                        </x-nav-link>
-
-                    {{-- Menu Shelter --}}
-                    @elseif (Auth::user()->role === 'shelter')
-
-                        <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')"
-                            class="!border-0 !rounded-xl !px-4 !py-2.5 !text-sm !font-semibold">
-                            Dashboard
-                        </x-nav-link>
-
-                        <x-nav-link :href="route('pets.index')" :active="request()->routeIs('pets.*')"
-                            class="!border-0 !rounded-xl !px-4 !py-2.5 !text-sm !font-semibold">
-                            Kelola Hewan
-                        </x-nav-link>
-
-                        <x-nav-link :href="route('management.categories.index')" :active="request()->routeIs('management.categories.*')"
-                            class="!border-0 !rounded-xl !px-4 !py-2.5 !text-sm !font-semibold">
-                            Kategori
-                        </x-nav-link>
-
-                        <x-nav-link :href="route('shelter.adoptions.index')" :active="request()->routeIs('shelter.adoptions.*')"
-                            class="!border-0 !rounded-xl !px-4 !py-2.5 !text-sm !font-semibold">
-                            Pengajuan Adopsi
-                        </x-nav-link>
-
-                    {{-- Menu Adopter --}}
-                    @else
-
-                        <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')"
-                            class="!border-0 !rounded-xl !px-4 !py-2.5 !text-sm !font-semibold">
-                            Dashboard
-                        </x-nav-link>
-
-                        <x-nav-link :href="route('pets.index')" :active="request()->routeIs('pets.*')"
-                            class="!border-0 !rounded-xl !px-4 !py-2.5 !text-sm !font-semibold">
-                            Hewan
-                        </x-nav-link>
-
-                        <x-nav-link :href="route('management.categories.index')" :active="request()->routeIs('management.categories.*')"
-                            class="!border-0 !rounded-xl !px-4 !py-2.5 !text-sm !font-semibold">
-                            Kategori
-                        </x-nav-link>
-
-                        <x-nav-link :href="route('adoptions.index')" :active="request()->routeIs('adoptions.*')"
-                            class="!border-0 !rounded-xl !px-4 !py-2.5 !text-sm !font-semibold">
-                            Pengajuan Adopsi
-                        </x-nav-link>
-                        <x-nav-link :href="route('consultations.create')" :active="request()->routeIs('consultations.create', 'consultations.store')"
-                            class="!border-0 !rounded-xl !px-4 !py-2.5 !text-sm !font-semibold">
-                            Konsultasi Dokter
-                        </x-nav-link>
-
-                        <x-nav-link :href="route('consultations.my')" :active="request()->routeIs('consultations.my')"
-                            class="!border-0 !rounded-xl !px-4 !py-2.5 !text-sm !font-semibold">
-                            Riwayat Konsultasi
-                        </x-nav-link>
-
-                    @endif
+                    @endforeach
                 </div>
             </div>
 
@@ -160,64 +125,11 @@
     {{-- Mobile Navigation --}}
     <div :class="{'block': open, 'hidden': !open}" class="hidden sm:hidden bg-white border-t border-[#E9EDE7]">
         <div class="px-4 pt-4 pb-3 space-y-1">
-
-            {{-- Menu Dokter --}}
-            @if (Auth::user()->role === 'doctor')
-
-                <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                    Dashboard
+            @foreach ($menus as [$label, $routeName, $patterns])
+                <x-responsive-nav-link :href="route($routeName)" :active="request()->routeIs(...$patterns)">
+                    {{ $label }}
                 </x-responsive-nav-link>
-
-                <x-responsive-nav-link :href="route('doctor.availabilities.index')" :active="request()->routeIs('doctor.availabilities.*')">
-                    Jadwal Praktik
-                </x-responsive-nav-link>
-
-            {{-- Menu Shelter --}}
-            @elseif (Auth::user()->role === 'shelter')
-
-                <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                    Dashboard
-                </x-responsive-nav-link>
-
-                <x-responsive-nav-link :href="route('pets.index')" :active="request()->routeIs('pets.*')">
-                    Kelola Hewan
-                </x-responsive-nav-link>
-
-                <x-responsive-nav-link :href="route('management.categories.index')" :active="request()->routeIs('management.categories.*')">
-                    Kategori
-                </x-responsive-nav-link>
-
-                <x-responsive-nav-link :href="route('shelter.adoptions.index')" :active="request()->routeIs('shelter.adoptions.*')">
-                    Pengajuan Adopsi
-                </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('consultations.create')" :active="request()->routeIs('consultations.create', 'consultations.store')">
-                    Konsultasi Dokter
-                </x-responsive-nav-link>
-
-                <x-responsive-nav-link :href="route('consultations.my')" :active="request()->routeIs('consultations.my')">
-                    Riwayat Konsultasi
-                </x-responsive-nav-link>
-
-            {{-- Menu Adopter --}}
-            @else
-
-                <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                    Dashboard
-                </x-responsive-nav-link>
-
-                <x-responsive-nav-link :href="route('pets.index')" :active="request()->routeIs('pets.*')">
-                    Hewan
-                </x-responsive-nav-link>
-
-                <x-responsive-nav-link :href="route('management.categories.index')" :active="request()->routeIs('management.categories.*')">
-                    Kategori
-                </x-responsive-nav-link>
-
-                <x-responsive-nav-link :href="route('adoptions.index')" :active="request()->routeIs('adoptions.*')">
-                    Pengajuan Adopsi
-                </x-responsive-nav-link>
-
-            @endif
+            @endforeach
         </div>
 
         {{-- Mobile Profile --}}
