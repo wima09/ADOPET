@@ -11,7 +11,6 @@ return new class extends Migration
         Schema::table('pets', function (Blueprint $table) {
             $table->foreignId('owner_id')
                 ->nullable()
-                ->after('shelter_id')
                 ->constrained('users')
                 ->nullOnDelete();
         });
