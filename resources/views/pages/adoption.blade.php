@@ -8,32 +8,32 @@
 {{-- NAVBAR --}}
 <nav class="sticky top-0 z-50 border-b border-[#e9eee8] bg-white/95 backdrop-blur">
     <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
-        <a href="{{ url('/') }}" class="text-2xl font-extrabold tracking-tight text-[#244c38]">
+        <a href="{{ url('/') }}" class="text-2xl font-extrabold tracking-tight text-[#2F5D3A]">
             ADOPET<span class="text-[#d49a59]">.</span>
         </a>
 
-        <div class="hidden items-center gap-8 text-sm font-semibold text-gray-600 md:flex">
-            <a href="{{ url('/') }}" class="hover:text-[#244c38]">Beranda</a>
-            <a href="{{ route('pets.index') }}" class="text-[#244c38]">Adopsi</a>
+        <div class="hidden items-center gap-8 text-sm font-semibold text-stone-600 md:flex">
+            <a href="{{ url('/') }}" class="hover:text-[#2F5D3A]">Beranda</a>
+            <a href="{{ route('pets.index') }}" class="text-[#2F5D3A]">Adopsi</a>
             @auth
-                <a href="{{ url('/dashboard') }}" class="hover:text-[#244c38]">Dashboard</a>
+                <a href="{{ url('/dashboard') }}" class="hover:text-[#2F5D3A]">Dashboard</a>
             @endauth
         </div>
 
         <div class="flex items-center gap-3">
             @auth
-                <span class="hidden text-sm font-semibold text-gray-600 sm:inline">
+                <span class="hidden text-sm font-semibold text-stone-600 sm:inline">
                     Halo, {{ auth()->user()->name }}
                 </span>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button class="rounded-xl bg-[#244c38] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#183b2a]">
+                    <button class="rounded-xl bg-[#2F5D3A] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1F4128]">
                         Keluar
                     </button>
                 </form>
             @else
                 <a href="{{ route('login') }}"
-                   class="rounded-xl border border-[#244c38] px-4 py-2.5 text-sm font-bold text-[#244c38] hover:bg-[#edf3ed]">
+                   class="rounded-xl border border-[#2F5D3A] px-4 py-2.5 text-sm font-bold text-[#2F5D3A] hover:bg-[#edf3ed]">
                     Masuk
                 </a>
             @endauth
@@ -58,7 +58,7 @@
             </p>
 
             <a href="#daftar-hewan"
-               class="mt-8 inline-flex items-center gap-3 rounded-xl bg-[#244c38] px-7 py-4 font-bold text-white shadow-lg shadow-[#244c38]/15 hover:-translate-y-1 hover:bg-[#183b2a]">
+               class="mt-8 inline-flex items-center gap-3 rounded-xl bg-[#2F5D3A] px-7 py-4 font-bold text-white shadow-lg shadow-[#2F5D3A]/15 hover:-translate-y-1 hover:bg-[#1F4128]">
                 Temukan Hewan
                 <span>→</span>
             </a>
@@ -72,15 +72,15 @@
                 class="relative h-[300px] w-full rounded-[2rem] object-cover shadow-xl md:h-[420px]"
             >
             <div class="absolute -bottom-5 -left-4 rounded-2xl bg-white p-4 shadow-xl md:left-[-25px]">
-                <p class="text-sm font-bold text-[#244c38]">Adopsi dengan hati ❤️</p>
-                <p class="mt-1 text-xs text-gray-500">Berikan mereka kesempatan kedua</p>
+                <p class="text-sm font-bold text-[#2F5D3A]">Adopsi dengan hati ❤️</p>
+                <p class="mt-1 text-xs text-stone-500">Berikan mereka kesempatan kedua</p>
             </div>
         </div>
     </div>
 </section>
 
 {{-- KATALOG --}}
-<section id="daftar-hewan" class="bg-[#faf9f6] py-16 md:py-20">
+<section id="daftar-hewan" class="bg-[#FAF5EC] py-16 md:py-20">
     <div class="mx-auto max-w-7xl px-5">
 
         <div class="mb-10 text-center">
@@ -90,7 +90,7 @@
             <h2 class="mt-3 text-3xl font-extrabold text-[#203c2c] md:text-4xl">
                 Hewan Siap Diadopsi
             </h2>
-            <p class="mt-3 text-gray-500">
+            <p class="mt-3 text-stone-500">
                 Mereka sedang menunggu seseorang seperti kamu.
             </p>
         </div>
@@ -104,11 +104,11 @@
                 name="search"
                 value="{{ request('search') }}"
                 placeholder="Cari nama atau ras hewan..."
-                class="w-full rounded-xl border-gray-200 bg-[#fafbf9] px-4 py-3 text-sm focus:border-[#54745b] focus:ring-[#54745b]"
+                class="w-full rounded-xl border-stone-200 bg-[#fafbf9] px-4 py-3 text-sm focus:border-[#54745b] focus:ring-[#54745b]"
             >
 
             <select name="category"
-                class="w-full rounded-xl border-gray-200 bg-[#fafbf9] px-4 py-3 text-sm focus:border-[#54745b] focus:ring-[#54745b]">
+                class="w-full rounded-xl border-stone-200 bg-[#fafbf9] px-4 py-3 text-sm focus:border-[#54745b] focus:ring-[#54745b]">
                 <option value="">Semua Kategori</option>
                 @foreach($categories as $category)
                     <option value="{{ $category->id }}"
@@ -119,14 +119,14 @@
             </select>
 
             <select name="gender"
-                class="w-full rounded-xl border-gray-200 bg-[#fafbf9] px-4 py-3 text-sm focus:border-[#54745b] focus:ring-[#54745b]">
+                class="w-full rounded-xl border-stone-200 bg-[#fafbf9] px-4 py-3 text-sm focus:border-[#54745b] focus:ring-[#54745b]">
                 <option value="">Semua Jenis Kelamin</option>
                 <option value="jantan" @selected(request('gender') === 'jantan')>Jantan</option>
                 <option value="betina" @selected(request('gender') === 'betina')>Betina</option>
             </select>
 
             <button type="submit"
-                class="rounded-xl bg-[#244c38] px-5 py-3 text-sm font-bold text-white hover:bg-[#183b2a]">
+                class="rounded-xl bg-[#2F5D3A] px-5 py-3 text-sm font-bold text-white hover:bg-[#1F4128]">
                 Cari Hewan →
             </button>
         </form>
@@ -160,35 +160,35 @@
                             </span>
                         </div>
 
-                        <p class="text-sm text-gray-500">
+                        <p class="text-sm text-stone-500">
                             {{ $pet->breed ?: 'Ras campuran' }}
                         </p>
 
                         <div class="mt-5 flex gap-2">
-                            <span class="rounded-lg bg-[#f4f5f0] px-3 py-2 text-xs font-semibold text-gray-600">
+                            <span class="rounded-lg bg-[#f4f5f0] px-3 py-2 text-xs font-semibold text-stone-600">
                                 ♡ {{ $pet->age_months }} bulan
                             </span>
-                            <span class="rounded-lg bg-[#f4f5f0] px-3 py-2 text-xs font-semibold text-gray-600">
+                            <span class="rounded-lg bg-[#f4f5f0] px-3 py-2 text-xs font-semibold text-stone-600">
                                 {{ ucfirst($pet->gender) }}
                             </span>
                         </div>
 
                         <a href="{{ route('pets.show', $pet) }}"
-                           class="mt-5 block rounded-xl border border-[#244c38] py-3 text-center text-sm font-bold text-[#244c38] hover:bg-[#edf3ed]">
+                           class="mt-5 block rounded-xl border border-[#2F5D3A] py-3 text-center text-sm font-bold text-[#2F5D3A] hover:bg-[#edf3ed]">
                             Lihat Detail →
                         </a>
 
                         @auth
                             @if(auth()->user()->role === 'adopter' && $pet->status === 'tersedia')
                                 <a href="{{ route('adoptions.create', $pet) }}"
-                                   class="mt-2 block rounded-xl bg-[#244c38] py-3 text-center text-sm font-bold text-white hover:bg-[#183b2a]">
+                                   class="mt-2 block rounded-xl bg-[#2F5D3A] py-3 text-center text-sm font-bold text-white hover:bg-[#1F4128]">
                                     Ajukan Adopsi
                                 </a>
                             @endif
                         @else
                             @if($pet->status === 'tersedia')
                                 <a href="{{ route('login') }}"
-                                   class="mt-2 block rounded-xl bg-[#244c38] py-3 text-center text-sm font-bold text-white hover:bg-[#183b2a]">
+                                   class="mt-2 block rounded-xl bg-[#2F5D3A] py-3 text-center text-sm font-bold text-white hover:bg-[#1F4128]">
                                     Login untuk Adopsi
                                 </a>
                             @endif
@@ -197,16 +197,16 @@
                 </div>
 
             @empty
-                <div class="col-span-full rounded-2xl border border-dashed border-gray-300 bg-white px-6 py-16 text-center">
+                <div class="col-span-full rounded-2xl border border-dashed border-stone-300 bg-white px-6 py-16 text-center">
                     <div class="text-5xl">🐾</div>
                     <h3 class="mt-4 text-xl font-extrabold text-[#203c2c]">
                         Hewan tidak ditemukan
                     </h3>
-                    <p class="mt-2 text-sm text-gray-500">
+                    <p class="mt-2 text-sm text-stone-500">
                         Coba gunakan kata kunci pencarian lainnya.
                     </p>
                     <a href="{{ route('pets.index') }}"
-                       class="mt-5 inline-block rounded-xl bg-[#244c38] px-6 py-3 text-sm font-bold text-white">
+                       class="mt-5 inline-block rounded-xl bg-[#2F5D3A] px-6 py-3 text-sm font-bold text-white">
                         Reset Filter
                     </a>
                 </div>

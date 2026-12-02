@@ -15,19 +15,19 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="min-h-screen bg-[#FAF9F6] font-sans text-[#26352D] antialiased">
+<body class="min-h-screen bg-[#FAF5EC] font-sans text-[#26352D] antialiased">
 
     <main class="flex min-h-screen flex-col items-center justify-center px-4 py-8 sm:px-6">
 
         <a href="/" class="mb-7 flex items-center gap-3">
-            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#244C38] text-2xl text-white shadow-lg">
+            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#2F5D3A] text-2xl text-white shadow-lg">
                 🐾
             </div>
             <div>
-                <h1 class="text-2xl font-extrabold tracking-tight text-[#244C38]">
+                <h1 class="text-2xl font-extrabold tracking-tight text-[#2F5D3A]">
                     ADOPET
                 </h1>
-                <p class="text-xs font-medium tracking-wide text-[#91A88F]">
+                <p class="text-xs font-medium tracking-wide text-[#A67C52]">
                     Sahabat Terbaik Hewan
                 </p>
             </div>

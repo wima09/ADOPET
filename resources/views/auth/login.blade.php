@@ -2,11 +2,11 @@
 <x-guest-layout>
 
     <div class="mb-8 text-center">
-        <span class="inline-flex rounded-full bg-[#EDF3ED] px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#244C38]">
+        <span class="inline-flex rounded-full bg-[#EDF3ED] px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#2F5D3A]">
             Welcome Back
         </span>
 
-        <h2 class="mt-5 text-3xl font-extrabold tracking-tight text-[#244C38] sm:text-4xl">
+        <h2 class="mt-5 text-3xl font-extrabold tracking-tight text-[#2F5D3A] sm:text-4xl">
             Selamat Datang!
         </h2>
 
@@ -15,7 +15,7 @@
         </p>
     </div>
 
-    <x-auth-session-status class="mb-5 rounded-xl bg-[#EDF3ED] px-4 py-3 text-sm text-[#244C38]" :status="session('status')" />
+    <x-auth-session-status class="mb-5 rounded-xl bg-[#EDF3ED] px-4 py-3 text-sm text-[#2F5D3A]" :status="session('status')" />
 
     <form method="POST" action="{{ route('login') }}" class="space-y-5">
         @csrf
@@ -25,7 +25,7 @@
 
             <x-text-input
                 id="email"
-                class="block w-full rounded-xl border-[#E1E8E0] px-4 py-3 text-sm shadow-sm focus:border-[#244C38] focus:ring-[#244C38]"
+                class="block w-full rounded-xl border-[#E1E8E0] px-4 py-3 text-sm shadow-sm focus:border-[#2F5D3A] focus:ring-[#2F5D3A]"
                 type="email"
                 name="email"
                 :value="old('email')"
@@ -43,7 +43,7 @@
 
             <x-text-input
                 id="password"
-                class="block w-full rounded-xl border-[#E1E8E0] px-4 py-3 text-sm shadow-sm focus:border-[#244C38] focus:ring-[#244C38]"
+                class="block w-full rounded-xl border-[#E1E8E0] px-4 py-3 text-sm shadow-sm focus:border-[#2F5D3A] focus:ring-[#2F5D3A]"
                 type="password"
                 name="password"
                 placeholder="Masukkan password"
@@ -60,7 +60,7 @@
                     id="remember_me"
                     type="checkbox"
                     name="remember"
-                    class="rounded border-[#C8D5C8] text-[#244C38] shadow-sm focus:ring-[#244C38]"
+                    class="rounded border-[#C8D5C8] text-[#2F5D3A] shadow-sm focus:ring-[#2F5D3A]"
                 >
                 Ingat saya
             </label>
@@ -68,7 +68,7 @@
             @if (Route::has('password.request'))
                 <a
                     href="{{ route('password.request') }}"
-                    class="font-semibold text-[#244C38] transition hover:text-[#91A88F]"
+                    class="font-semibold text-[#2F5D3A] transition hover:text-[#A67C52]"
                 >
                     Lupa password?
                 </a>
@@ -77,7 +77,7 @@
 
         <button
             type="submit"
-            class="flex w-full items-center justify-center rounded-xl bg-[#244C38] px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#244C38]/15 transition duration-200 hover:-translate-y-0.5 hover:bg-[#183B2A] focus:outline-none focus:ring-2 focus:ring-[#244C38] focus:ring-offset-2"
+            class="flex w-full items-center justify-center rounded-xl bg-[#2F5D3A] px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#2F5D3A]/15 transition duration-200 hover:-translate-y-0.5 hover:bg-[#1F4128] focus:outline-none focus:ring-2 focus:ring-[#2F5D3A] focus:ring-offset-2"
         >
             Masuk ke Akun
             <span class="ml-2">→</span>
@@ -90,7 +90,7 @@
                 Belum punya akun?
                 <a
                     href="{{ route('register') }}"
-                    class="font-bold text-[#244C38] transition hover:text-[#91A88F]"
+                    class="font-bold text-[#2F5D3A] transition hover:text-[#A67C52]"
                 >
                     Daftar sekarang
                 </a>

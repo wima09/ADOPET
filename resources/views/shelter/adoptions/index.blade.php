@@ -15,8 +15,11 @@
                 <h1>Pengajuan Adopsi</h1>
 
                 <p>
-                    Kelola pengajuan adopsi di
-                    {{ $shelter->name }}.
+                    @if($shelter)
+                        Kelola pengajuan adopsi di {{ $shelter->name }}.
+                    @else
+                        Pantau seluruh pengajuan adopsi di ADOPET.
+                    @endif
                 </p>
             </div>
 

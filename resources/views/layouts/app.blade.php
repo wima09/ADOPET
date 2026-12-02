@@ -13,11 +13,12 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <link rel="stylesheet" href="{{ asset('css/adopet.css') }}">
 
     <style>
         body {
             font-family: 'DM Sans', sans-serif;
-            background: #faf9f6;
+            background: #FAF5EC;
             color: #26352d;
         }
 
@@ -37,7 +38,7 @@
 
         .adopet-card {
             background: white;
-            border: 1px solid #eeeee8;
+            border: 1px solid #E9E0D0;
             border-radius: 20px;
             box-shadow: 0 5px 20px rgba(35, 55, 42, .04);
         }
@@ -49,14 +50,14 @@
             gap: 8px;
             padding: 12px 22px;
             border-radius: 12px;
-            background: #244c38;
+            background: #2F5D3A;
             color: white;
             font-weight: 700;
             transition: .2s ease;
         }
 
         .adopet-button:hover {
-            background: #183b2a;
+            background: #1F4128;
             transform: translateY(-2px);
         }
 
@@ -65,9 +66,9 @@
             align-items: center;
             justify-content: center;
             padding: 11px 20px;
-            border: 1px solid #244c38;
+            border: 1px solid #2F5D3A;
             border-radius: 12px;
-            color: #244c38;
+            color: #2F5D3A;
             font-weight: 700;
             transition: .2s ease;
         }
@@ -93,11 +94,11 @@
     @hasSection('content')
         @yield('content')
     @else
-        <div class="min-h-screen bg-[#faf9f6]">
+        <div class="min-h-screen bg-[#FAF5EC]">
             @include('layouts.navigation')
 
             @isset($header)
-                <header class="bg-white border-b border-[#eeeee8]">
+                <header class="bg-white border-b border-[#E9E0D0]">
                     <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
                         {{ $header }}
                     </div>

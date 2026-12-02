@@ -1446,3 +1446,20 @@ button, input, select {
     justify-content: center;
     align-items: center;
 }
+
+:root {
+    --green: #4E7D52;
+    --dark-green: #2F5D3A;
+    --light-green: #E8F0E2;
+    --brown: #8B5E3C;
+    --dark-brown: #5C3D2A;
+    --light-brown: #F1E6D6;
+    --cream: #FAF5EC;
+    --dark: #2B2A26;
+    --gray: #7A736A;
+    --border: #E9E0D0;
+}
+
+body { background: var(--cream); }
+.eyebrow { color: var(--brown); }
+.dashboard-card:hover { border-color: var(--brown); }

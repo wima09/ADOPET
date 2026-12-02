@@ -13,11 +13,11 @@ class AdoptionApplicationController extends Controller
 {
     /*
     |--------------------------------------------------------------------------
-    | Form pengajuan
+    | Menu "Pengajuan Adopsi" - arahkan sesuai role
     |--------------------------------------------------------------------------
     */
 
-        public function index()
+    public function index()
     {
         $role = Auth::user()->role;
 
@@ -25,12 +25,19 @@ class AdoptionApplicationController extends Controller
             return redirect()->route('adoptions.my');
         }
 
-        if ($role === 'shelter') {
+        if (in_array($role, ['shelter', 'admin'])) {
             return redirect()->route('shelter.adoptions.index');
         }
 
         abort(403);
     }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Form pengajuan
+    |--------------------------------------------------------------------------
+    */
 
     public function create(Pet $pet)
     {
@@ -186,27 +193,33 @@ class AdoptionApplicationController extends Controller
 
     /*
     |--------------------------------------------------------------------------
-    | Daftar pengajuan untuk shelter
+    | Daftar pengajuan (shelter: miliknya saja, admin: semua)
     |--------------------------------------------------------------------------
     */
 
     public function shelterApplications(Request $request)
     {
-        if (Auth::user()->role !== 'shelter') {
+        $role = Auth::user()->role;
+
+        if (!in_array($role, ['shelter', 'admin'])) {
             abort(403);
         }
 
         $shelter = Shelter::where('user_id', Auth::id())->first();
 
-        if (!$shelter) {
+        if ($role === 'shelter' && !$shelter) {
             abort(404, 'Profil shelter tidak ditemukan.');
         }
 
         $query = AdoptionApplication::with([
-                'pet',
-                'adopter',
-            ])
-            ->where('shelter_id', $shelter->id);
+            'pet',
+            'adopter',
+        ]);
+
+        // Shelter hanya melihat pengajuan miliknya, admin melihat semua
+        if ($role === 'shelter') {
+            $query->where('shelter_id', $shelter->id);
+        }
 
         if ($request->filled('status')) {
             $request->validate([
@@ -232,20 +245,24 @@ class AdoptionApplicationController extends Controller
 
     /*
     |--------------------------------------------------------------------------
-    | Detail pengajuan shelter
+    | Detail pengajuan (shelter: miliknya saja, admin: semua)
     |--------------------------------------------------------------------------
     */
 
     public function shelterShow(AdoptionApplication $application)
     {
-        if (Auth::user()->role !== 'shelter') {
+        $role = Auth::user()->role;
+
+        if (!in_array($role, ['shelter', 'admin'])) {
             abort(403);
         }
 
-        $shelter = Shelter::where('user_id', Auth::id())->firstOrFail();
+        if ($role === 'shelter') {
+            $shelter = Shelter::where('user_id', Auth::id())->firstOrFail();
 
-        if ($application->shelter_id !== $shelter->id) {
-            abort(403);
+            if ($application->shelter_id !== $shelter->id) {
+                abort(403);
+            }
         }
 
         $application->load(['pet', 'adopter', 'shelter']);
@@ -259,7 +276,7 @@ class AdoptionApplicationController extends Controller
 
     /*
     |--------------------------------------------------------------------------
-    | Persetujuan atau penolakan
+    | Persetujuan atau penolakan (khusus shelter)
     |--------------------------------------------------------------------------
     */
 

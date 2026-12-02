@@ -97,7 +97,7 @@
 
             <hr>
 
-            @if($application->status === 'pending')
+            @if($application->status === 'pending' && auth()->user()->role === 'shelter')
 
                 <h3>Keputusan Pengajuan</h3>
 
@@ -158,6 +158,18 @@
                     </div>
 
                 </form>
+
+            @elseif($application->status === 'pending')
+
+                <div class="application-detail-block">
+
+                    <label>Status Keputusan</label>
+
+                    <p>
+                        Pengajuan ini masih menunggu keputusan dari petugas shelter.
+                    </p>
+
+                </div>
 
             @else
 
