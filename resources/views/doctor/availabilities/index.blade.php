@@ -1,3 +1,4 @@
+
 <x-app-layout>
     <div class="py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -7,7 +8,7 @@
                     Jadwal Praktik Dokter
                 </h2>
                 <p class="mt-1 text-sm text-gray-600">
-                    Atur hari dan jam praktik agar adopter dapat memilih jadwal konsultasi.
+                    Atur jenis layanan, hari, dan jam praktik dokter.
                 </p>
             </div>
 
@@ -39,6 +40,29 @@
 
                         <div>
                             <label class="mb-2 block text-sm font-medium text-gray-700">
+                                Jenis Layanan
+                            </label>
+
+                            <select name="service_type" required
+                                class="w-full rounded-lg border-gray-300">
+                                <option value="">Pilih layanan</option>
+                                <option value="consultation"
+                                    {{ old('service_type', 'consultation') === 'consultation' ? 'selected' : '' }}>
+                                    Konsultasi
+                                </option>
+                                <option value="vaccination"
+                                    {{ old('service_type') === 'vaccination' ? 'selected' : '' }}>
+                                    Vaksinasi
+                                </option>
+                                <option value="health_check"
+                                    {{ old('service_type') === 'health_check' ? 'selected' : '' }}>
+                                    Cek Kesehatan
+                                </option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="mb-2 block text-sm font-medium text-gray-700">
                                 Hari Praktik
                             </label>
 
@@ -64,15 +88,17 @@
 
                         <div>
                             <label class="mb-2 block text-sm font-medium text-gray-700">
-                                Durasi Konsultasi
+                                Durasi Layanan
                             </label>
 
                             <select name="slot_duration" required
                                 class="w-full rounded-lg border-gray-300">
-                                <option value="15">15 menit</option>
-                                <option value="30" selected>30 menit</option>
-                                <option value="45">45 menit</option>
-                                <option value="60">60 menit</option>
+                                @foreach (range(15, 120, 15) as $duration)
+                                    <option value="{{ $duration }}"
+                                        {{ old('slot_duration', 30) == $duration ? 'selected' : '' }}>
+                                        {{ $duration }} menit
+                                    </option>
+                                @endforeach
                             </select>
                         </div>
 
@@ -110,16 +136,17 @@
 
                 @if ($availabilities->isEmpty())
                     <div class="rounded-lg bg-gray-50 p-8 text-center text-gray-500">
-                        Belum ada jadwal praktik. Silakan tambahkan jadwal terlebih dahulu.
+                        Belum ada jadwal praktik.
                     </div>
                 @else
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-sm">
                             <thead class="border-b bg-gray-50 text-gray-600">
                                 <tr>
+                                    <th class="p-3">Layanan</th>
                                     <th class="p-3">Hari</th>
                                     <th class="p-3">Jam Praktik</th>
-                                    <th class="p-3">Durasi Sesi</th>
+                                    <th class="p-3">Durasi</th>
                                     <th class="p-3">Status</th>
                                     <th class="p-3">Aksi</th>
                                 </tr>
@@ -129,6 +156,22 @@
                                 @foreach ($availabilities as $availability)
                                     <tr class="border-b">
                                         <td class="p-3 font-medium">
+                                            @switch($availability->service_type)
+                                                @case('consultation')
+                                                    Konsultasi
+                                                    @break
+                                                @case('vaccination')
+                                                    Vaksinasi
+                                                    @break
+                                                @case('health_check')
+                                                    Cek Kesehatan
+                                                    @break
+                                                @default
+                                                    Layanan lainnya
+                                            @endswitch
+                                        </td>
+
+                                        <td class="p-3">
                                             {{ [
                                                 'Minggu', 'Senin', 'Selasa',
                                                 'Rabu', 'Kamis', 'Jumat', 'Sabtu'
@@ -164,6 +207,8 @@
                                                     @csrf
                                                     @method('PUT')
 
+                                                    <input type="hidden" name="service_type"
+                                                        value="{{ $availability->service_type }}">
                                                     <input type="hidden" name="day_of_week"
                                                         value="{{ $availability->day_of_week }}">
                                                     <input type="hidden" name="start_time"

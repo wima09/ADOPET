@@ -52,7 +52,47 @@
 
                 <div class="form-page-header">
                     <h3>
-                        {{ $consultation->pet->name ?? 'Hewan tidak tersedia' }}
+                        <h3>
+                            @if ($consultation->pet)
+                                {{ $consultation->pet->name }}
+
+                            @elseif ($consultation->externalPet)
+                                {{ $consultation->externalPet->pet_name ?? 'Hewan tanpa nama' }}
+
+                            @else
+                                Hewan tidak tersedia
+                            @endif
+                        </h3>
+
+                        @if ($consultation->pet)
+                            <p>
+                                Jenis Hewan:
+                                {{ $consultation->pet->category->name ?? 'Kategori tidak tersedia' }}
+                            </p>
+
+                        @elseif ($consultation->externalPet)
+                            <p>
+                                Jenis Hewan:
+                                {{ $consultation->externalPet->pet_type }}
+                            </p>
+
+                            <p>
+                                Kode Hewan:
+                                {{ $consultation->externalPet->pet_reference }}
+                            </p>
+                        @endif
+
+                        @if ($consultation->externalPet)
+                            <p>
+                                Jenis Hewan:
+                                {{ $consultation->externalPet->pet_type }}
+                            </p>
+
+                            <p>
+                                Kode Hewan:
+                                {{ $consultation->externalPet->pet_reference }}
+                            </p>
+                        @endif
                     </h3>
 
                     <p>

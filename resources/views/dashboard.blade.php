@@ -132,53 +132,111 @@ $cardColumns = count($cards) === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3';
                             {{ $section['title'] }}
                         </h3>
 
-                        @if (!empty($section['link']))
-                        <a href="{{ $section['link']['url'] }}"
-                            class="text-sm font-semibold text-[#8B5E3C] hover:text-[#5C3D2A] transition whitespace-nowrap">
-                            {{ $section['link']['label'] }} →
-                        </a>
+                        @if (!empty($section['link']) && !in_array(Auth::user()->role, ['adopter', 'doctor']))
+                            <a href="{{ $section['link']['url'] }}"
+                                class="text-sm font-semibold text-[#8B5E3C] hover:text-[#5C3D2A] transition whitespace-nowrap">
+                                {{ $section['link']['label'] }} →
+                            </a>
                         @endif
                     </div>
 
                     {{-- Jumlah per status --}}
                     @if (!empty($section['counts']))
-                    <div class="grid grid-cols-3 gap-3 mt-5">
-                        @foreach ($section['counts'] as $status => $total)
-                        <div class="rounded-xl p-3 text-center {{ $statusClasses[$status] ?? 'bg-stone-100 text-stone-600' }}">
-                            <p class="text-2xl font-extrabold">{{ $total }}</p>
-                            <p class="text-xs font-semibold mt-0.5">{{ $statusLabels[$status] ?? ucfirst($status) }}</p>
+                        <div class="mt-5 w-full"
+                            style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;">
+
+                            @foreach ($section['counts'] as $status => $total)
+                                <div class="w-full rounded-xl p-3 text-center
+                                    {{ $statusClasses[$status] ?? 'bg-stone-100 text-stone-600' }}">
+
+                                    <p class="text-2xl font-extrabold">
+                                        {{ $total }}
+                                    </p>
+
+                                    <p class="text-xs font-semibold mt-1">
+                                        {{ $statusLabels[$status] ?? ucfirst($status) }}
+                                    </p>
+
+                                </div>
+                            @endforeach
+
                         </div>
-                        @endforeach
-                    </div>
                     @endif
+                   
+                    {{-- Daftar riwayat dengan carousel --}}
+                    <div class="mt-5">
 
-                    {{-- Daftar riwayat --}}
-                    <div class="mt-5 divide-y divide-[#F0EADF]">
-                        @forelse ($section['items'] as $item)
-                        @php $tag = $item['url'] ? 'a' : 'div'; @endphp
+                        @if (count($section['items']) > 0)
 
-                        <{{ $tag }}
-                            @if ($item['url']) href="{{ $item['url'] }}" @endif
-                            class="flex items-center justify-between gap-4 py-3 {{ $item['url'] ? 'hover:bg-[#FAF5EC] -mx-2 px-2 rounded-lg transition' : '' }}">
+                            <div x-data="{ currentIndex: 0 }">
 
-                            <div class="min-w-0">
-                                <p class="text-sm font-bold text-[#2F5D3A] truncate">
-                                    {{ $item['title'] }}
-                                </p>
-                                <p class="text-xs text-[#829087] truncate">
-                                    {{ $item['subtitle'] }} · {{ $item['date'] }}
-                                </p>
+                                @foreach ($section['items'] as $index => $item)
+                                    @php $tag = $item['url'] ? 'a' : 'div'; @endphp
+
+                                    <{{ $tag }}
+                                        @if ($item['url']) href="{{ $item['url'] }}" @endif
+                                        x-show="currentIndex === {{ $index }}"
+                                        x-cloak
+                                        class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-2xl border border-[#E9EDE7] bg-[#FAF8F2] p-5 transition">
+
+                                        <div class="min-w-0 flex-1">
+                                            <p class="text-base font-bold text-[#2F5D3A]">
+                                                {{ $item['title'] }}
+                                            </p>
+
+                                            <p class="text-sm text-[#718075] mt-2">
+                                                {{ $item['subtitle'] }}
+                                            </p>
+
+                                            <p class="text-xs text-[#829087] mt-2">
+                                                {{ $item['date'] }}
+                                            </p>
+                                        </div>
+
+                                        <div class="shrink-0">
+                                            <span class="inline-flex items-center text-xs font-bold px-4 py-2 rounded-full {{ $statusClasses[$item['status']] ?? 'bg-stone-100 text-stone-600' }}">
+                                                {{ $statusLabels[$item['status']] ?? ucfirst($item['status']) }}
+                                            </span>
+                                        </div>
+
+                                    </{{ $tag }}>
+
+                                @endforeach
+
+                                @if (count($section['items']) > 1)
+                                    <div class="flex items-center justify-between mt-4">
+
+                                        <button
+                                            type="button"
+                                            x-on:click="currentIndex = currentIndex === 0 ? {{ count($section['items']) - 1 }} : currentIndex - 1"
+                                            class="text-sm font-semibold text-[#2F5D3A] hover:text-[#A67C52]">
+                                            &larr; Sebelumnya
+                                        </button>
+
+                                        <span class="text-xs text-[#829087]"
+                                            x-text="(currentIndex + 1) + ' dari {{ count($section['items']) }}'">
+                                        </span>
+
+                                        <button
+                                            type="button"
+                                            x-on:click="currentIndex = currentIndex === {{ count($section['items']) - 1 }} ? 0 : currentIndex + 1"
+                                            class="text-sm font-semibold text-[#2F5D3A] hover:text-[#A67C52]">
+                                            Berikutnya &rarr;
+                                        </button>
+
+                                    </div>
+                                @endif
+
                             </div>
 
-                            <span class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-full {{ $statusClasses[$item['status']] ?? 'bg-stone-100 text-stone-600' }}">
-                                {{ $statusLabels[$item['status']] ?? ucfirst($item['status']) }}
-                            </span>
-                        </{{ $tag }}>
-                        @empty
-                        <p class="py-6 text-sm text-center text-[#829087]">
-                            {{ $section['empty'] }}
-                        </p>
-                        @endforelse
+                        @else
+
+                            <p class="py-6 text-sm text-center text-[#829087]">
+                                {{ $section['empty'] }}
+                            </p>
+
+                        @endif
+
                     </div>
 
                 </div>

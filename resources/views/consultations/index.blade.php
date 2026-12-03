@@ -21,6 +21,12 @@ $statusLabels = [
 
         <div class="management-header">
             <div>
+                @if ($isDoctor)
+                    <a href="{{ route('dashboard') }}" class="back-link">
+                        &larr; Kembali ke Dashboard
+                    </a>
+                @endif
+
                 <span class="eyebrow">{{ $isDoctor ? 'ADOPET DOKTER' : 'ADOPET ADMIN' }}</span>
 
                 <h1>{{ $isDoctor ? 'Konsultasi Masuk' : 'Seluruh Konsultasi' }}</h1>
@@ -97,7 +103,31 @@ $statusLabels = [
                             <small>{{ substr($consultation->consultation_time, 0, 5) }}</small>
                         </td>
 
-                        <td>{{ $consultation->pet->name ?? 'Hewan' }}</td>
+                        <td>
+                            @if ($consultation->pet)
+                                <strong>{{ $consultation->pet->name }}</strong>
+
+                                <small>
+                                    Jenis: {{ $consultation->pet->category->name ?? 'Tidak diketahui' }}
+                                </small>
+
+                                <small>ADOPET</small>
+
+                            @elseif ($consultation->externalPet)
+                                <strong>
+                                    {{ $consultation->externalPet->pet_name ?? 'Tanpa nama' }}
+                                </strong>
+
+                                <small>
+                                    Jenis: {{ $consultation->externalPet->pet_type }}
+                                </small>
+
+                                <small>EXTERNAL</small>
+
+                            @else
+                                <strong>Hewan tidak tersedia</strong>
+                            @endif
+                        </td>
 
                         <td>{{ $consultation->user->name ?? '-' }}</td>
 

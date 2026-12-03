@@ -4,12 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Models\ConsultationRequest;
 use App\Models\DoctorAvailability;
+use App\Models\ExternalPet;
 use App\Models\Pet;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\Support\Str;
 
 class ConsultationRequestController extends Controller
 {
@@ -25,7 +28,7 @@ class ConsultationRequestController extends Controller
 
         abort_unless(in_array($user->role, ['doctor', 'admin'], true), 403);
 
-        $query = ConsultationRequest::with(['pet', 'user', 'doctor'])
+        $query = ConsultationRequest::with(['pet.category', 'externalPet', 'user', 'doctor'])
             ->orderByDesc('consultation_date')
             ->orderByDesc('consultation_time');
 
@@ -84,6 +87,10 @@ class ConsultationRequestController extends Controller
 
         $validated = $request->validate([
             'doctor_id' => ['required', 'exists:users,id'],
+            'service_type' => [
+                'required',
+                Rule::in(['consultation', 'vaccination', 'health_check']),
+            ],
             'date' => ['required', 'date', 'after_or_equal:today'],
         ]);
 
@@ -96,7 +103,11 @@ class ConsultationRequestController extends Controller
         }
 
         return response()->json([
-            'slots' => $this->availableSlots((int) $validated['doctor_id'], $validated['date']),
+            'slots' => $this->availableSlots(
+                (int) $validated['doctor_id'],
+                $validated['date'],
+                $validated['service_type']
+            ),
         ]);
     }
 
@@ -110,18 +121,85 @@ class ConsultationRequestController extends Controller
     {
         abort_unless(Auth::user()->role === 'adopter', 403);
 
+        
         $validated = $request->validate([
-            'pet_id' => ['required', 'exists:pets,id'],
+            'pet_source' => ['required', Rule::in(['adopet', 'external'])],
+
+            'pet_id' => [
+                'nullable',
+                'required_if:pet_source,adopet',
+                'exists:pets,id',
+            ],
+
+            'pet_type' => [
+                'nullable',
+                'required_if:pet_source,external',
+                'string',
+                'max:100',
+            ],
+
+            'pet_name' => ['nullable', 'string', 'max:100'],
+
             'doctor_id' => ['required', 'exists:users,id'],
+
+            'service_type' => [
+                'required',
+                Rule::in(['consultation', 'vaccination', 'health_check']),
+            ],
+
             'consultation_date' => ['required', 'date', 'after_or_equal:today'],
             'consultation_time' => ['required', 'date_format:H:i'],
             'reason' => ['required', 'string', 'max:2000'],
         ]);
 
-        // Hewan harus milik pengguna atau hewan terdaftar dari shelter
-        $pet = $this->selectablePets()
-            ->where('id', $validated['pet_id'])
-            ->firstOrFail();
+
+        
+
+        // Menentukan hewan yang akan dikonsultasikan
+        $petId = null;
+        $externalPetId = null;
+
+        if ($validated['pet_source'] === 'adopet') {
+            // Hewan berasal dari data ADOPET
+            $pet = $this->selectablePets()
+                ->where('id', $validated['pet_id'])
+                ->firstOrFail();
+
+            $petId = $pet->id;
+
+        } else {
+            // Hewan berasal dari luar ADOPET
+            $petType = trim($validated['pet_type']);
+            $petName = isset($validated['pet_name'])
+                ? trim($validated['pet_name'])
+                : '';
+
+            // Cari hewan eksternal milik adopter yang sama
+            $externalPet = null;
+
+            if ($petName !== '') {
+                $externalPet = ExternalPet::where('owner_id', Auth::id())
+                    ->where('pet_type', $petType)
+                    ->where('pet_name', $petName)
+                    ->first();
+            }
+
+            // Jika belum ada, buat data hewan eksternal baru
+            if (!$externalPet) {
+                do {
+                    $reference = 'EXT-' . Str::upper(Str::random(5));
+                } while (ExternalPet::where('pet_reference', $reference)->exists());
+
+                $externalPet = ExternalPet::create([
+                    'pet_reference' => $reference,
+                    'owner_id' => Auth::id(),
+                    'pet_type' => $petType,
+                    'pet_name' => $petName !== '' ? $petName : null,
+                ]);
+            }
+
+            $externalPetId = $externalPet->id;
+        }
 
         // Akun tujuan harus benar-benar dokter
         $doctor = User::where('id', $validated['doctor_id'])
@@ -129,12 +207,13 @@ class ConsultationRequestController extends Controller
             ->firstOrFail();
 
         try {
-            DB::transaction(function () use ($validated, $doctor, $pet) {
+            DB::transaction(function () use ($validated, $doctor, $petId, $externalPetId) {
 
                 // Jam harus termasuk slot yang masih tersedia
                 $slots = $this->availableSlots(
                     $doctor->id,
-                    $validated['consultation_date']
+                    $validated['consultation_date'],
+                    $validated['service_type']
                 );
 
                 if (!in_array($validated['consultation_time'], $slots, true)) {
@@ -146,7 +225,11 @@ class ConsultationRequestController extends Controller
                 ConsultationRequest::create([
                     'user_id' => Auth::id(),
                     'doctor_id' => $doctor->id,
-                    'pet_id' => $pet->id,
+                    'pet_id' => $petId,
+                    'external_pet_id' => $externalPetId,
+                    'pet_type' => $validated['pet_source'] === 'external' ? $validated['pet_type'] : null,
+                    'pet_name' => $validated['pet_source'] === 'external' ? ($validated['pet_name'] ?? null) : null,
+                    'service_type' => $validated['service_type'],
                     'consultation_date' => $validated['consultation_date'],
                     'consultation_time' => $validated['consultation_time'],
                     'reason' => $validated['reason'],
@@ -176,7 +259,7 @@ class ConsultationRequestController extends Controller
 
         $consultations = Auth::user()
             ->consultationRequests()
-            ->with(['pet', 'doctor'])
+            ->with(['pet.category', 'externalPet', 'doctor'])
             ->latest()
             ->get();
 
@@ -264,12 +347,17 @@ class ConsultationRequestController extends Controller
     }
 
     // Membuat daftar jam kosong dari jadwal praktik dokter pada tanggal tertentu
-    private function availableSlots(int $doctorId, string $date): array
+    private function availableSlots(
+        int $doctorId,
+        string $date,
+        string $serviceType
+    ): array
     {
         $dayOfWeek = Carbon::parse($date)->dayOfWeek;
 
         $availabilities = DoctorAvailability::where('doctor_id', $doctorId)
             ->where('day_of_week', $dayOfWeek)
+            ->where('service_type', $serviceType)
             ->where('is_active', true)
             ->get();
 
@@ -278,7 +366,7 @@ class ConsultationRequestController extends Controller
             ->whereDate('consultation_date', $date)
             ->whereIn('status', ['pending', 'approved'])
             ->pluck('consultation_time')
-            ->map(fn ($time) => substr((string) $time, 0, 5))
+            ->map(fn($time) => substr((string) $time, 0, 5))
             ->all();
 
         $now = now();

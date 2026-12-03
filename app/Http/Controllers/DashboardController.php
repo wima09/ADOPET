@@ -207,7 +207,11 @@ class DashboardController extends Controller
         $activeSchedules = DoctorAvailability::where('doctor_id', $doctorId)
             ->where('is_active', true)->count();
 
-        $recentConsultations = ConsultationRequest::with(['pet', 'user'])
+        $recentConsultations = ConsultationRequest::with([
+            'pet.category',
+            'externalPet',
+            'user',
+        ])
             ->where('doctor_id', $doctorId)
             ->latest()
             ->take(5)
@@ -288,7 +292,7 @@ class DashboardController extends Controller
             ->get();
 
         $recentConsultations = $user->consultationRequests()
-            ->with(['pet', 'doctor'])
+            ->with(['pet.category', 'externalPet', 'doctor'])
             ->latest()
             ->take(5)
             ->get();
@@ -357,12 +361,23 @@ class DashboardController extends Controller
     private function consultationItems(Collection $consultations, bool $forDoctor): array
     {
         return $consultations->map(fn ($consultation) => [
-            'title' => $consultation->pet->name ?? 'Hewan',
-            'subtitle' => $forDoctor
-                ? 'Pemilik: ' . ($consultation->user->name ?? '-')
-                : 'Dokter: ' . ($consultation->doctor->name ?? '-'),
+            'title' => $consultation->pet
+                ? $consultation->pet->name
+                : ($consultation->externalPet->pet_name ?? 'Hewan tanpa nama'),
+
+            'subtitle' => (
+                $forDoctor
+                    ? 'Pemilik: ' . ($consultation->user->name ?? '-')
+                    : 'Dokter: ' . ($consultation->doctor->name ?? '-')
+            ) . ' · Jenis: ' . (
+                $consultation->pet?->category?->name
+                ?? $consultation->externalPet?->pet_type
+                ?? 'Tidak diketahui'
+            ),
+
             'date' => $consultation->consultation_date->format('d M Y')
                 . ' · ' . substr($consultation->consultation_time, 0, 5),
+
             'status' => $consultation->status,
             'url' => null,
         ])->all();

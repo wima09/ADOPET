@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\DoctorAvailability;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class DoctorAvailabilityController extends Controller
 {
@@ -26,6 +27,10 @@ class DoctorAvailabilityController extends Controller
         $this->ensureDoctor();
 
         $validated = $request->validate([
+            'service_type' => [
+                'required',
+                Rule::in(['consultation', 'vaccination', 'health_check']),
+            ],
             'day_of_week' => ['required', 'integer', 'between:0,6'],
             'start_time' => ['required', 'date_format:H:i'],
             'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
@@ -39,7 +44,9 @@ class DoctorAvailabilityController extends Controller
 
         if ($exists) {
             return back()
-                ->withErrors(['start_time' => 'Jadwal dengan hari dan jam mulai tersebut sudah ada.'])
+                ->withErrors([
+                    'start_time' => 'Jadwal dengan hari dan jam mulai tersebut sudah ada.',
+                ])
                 ->withInput();
         }
 
@@ -56,6 +63,10 @@ class DoctorAvailabilityController extends Controller
         $this->ensureAvailabilityOwner($availability);
 
         $validated = $request->validate([
+            'service_type' => [
+                'required',
+                Rule::in(['consultation', 'vaccination', 'health_check']),
+            ],
             'day_of_week' => ['required', 'integer', 'between:0,6'],
             'start_time' => ['required', 'date_format:H:i'],
             'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
@@ -71,7 +82,9 @@ class DoctorAvailabilityController extends Controller
 
         if ($exists) {
             return back()
-                ->withErrors(['start_time' => 'Jadwal dengan hari dan jam mulai tersebut sudah ada.'])
+                ->withErrors([
+                    'start_time' => 'Jadwal dengan hari dan jam mulai tersebut sudah ada.',
+                ])
                 ->withInput();
         }
 

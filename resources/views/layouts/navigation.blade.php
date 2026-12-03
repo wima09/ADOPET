@@ -24,7 +24,8 @@
             ['Dashboard', 'dashboard', ['dashboard']],
             ['Hewan', 'pets.index', ['pets.*']],
             ['Pengajuan Adopsi', 'adoptions.index', ['adoptions.*']],
-            ['Konsultasi Dokter', 'consultations.create', ['consultations.*']],
+            ['Konsultasi Dokter', 'consultations.create', ['consultations.create']],
+            ['Riwayat Konsultasi', 'consultations.my', ['consultations.my']],
         ],
     };
 @endphp

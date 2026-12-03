@@ -7,13 +7,15 @@
 @php
     $dayNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 
-    // Ringkasan jadwal praktik per dokter, untuk ditampilkan di form
     $schedules = $doctors->mapWithKeys(function ($doctor) use ($dayNames) {
         return [
             $doctor->id => $doctor->doctorAvailabilities->map(function ($availability) use ($dayNames) {
-                return $dayNames[$availability->day_of_week]
-                    . ' ' . substr($availability->start_time, 0, 5)
-                    . '-' . substr($availability->end_time, 0, 5);
+                return [
+                    'service_type' => $availability->service_type,
+                    'schedule' => $dayNames[$availability->day_of_week]
+                        . ' ' . substr($availability->start_time, 0, 5)
+                        . '-' . substr($availability->end_time, 0, 5),
+                ];
             })->values()->all(),
         ];
     });
@@ -38,13 +40,24 @@
             <form action="{{ route('consultations.store') }}" method="POST">
                 @csrf
 
-                <h3>Informasi Hewan</h3>
-
                 <div class="form-grid">
                     <div class="form-group form-full">
+                        <label for="pet_source">Sumber Hewan *</label>
+
+                        <select name="pet_source" id="pet_source" required>
+                            <option value="adopet" {{ old('pet_source', 'adopet') == 'adopet' ? 'selected' : '' }}>
+                                Hewan dari ADOPET
+                            </option>
+                            <option value="external" {{ old('pet_source') == 'external' ? 'selected' : '' }}>
+                                Hewan dari Luar ADOPET
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="form-group form-full" id="registered-pet-group">
                         <label for="pet_id">Pilih Hewan *</label>
 
-                        <select name="pet_id" id="pet_id" required>
+                        <select name="pet_id" id="pet_id">
                             <option value="">-- Pilih Hewan --</option>
 
                             @foreach ($pets as $pet)
@@ -60,11 +73,55 @@
                             <small>{{ $message }}</small>
                         @enderror
                     </div>
+
+                    <div class="form-group form-full" id="external-pet-group" style="display: none;">
+                        <label for="pet_type">Jenis Hewan *</label>
+                        <input
+                            type="text"
+                            name="pet_type"
+                            id="pet_type"
+                            value="{{ old('pet_type') }}"
+                            placeholder="Contoh: Kucing, Anjing, Kelinci"
+                        >
+
+                        @error('pet_type')
+                            <small>{{ $message }}</small>
+                        @enderror
+
+                        <label for="pet_name">Nama Hewan (Opsional)</label>
+                        <input
+                            type="text"
+                            name="pet_name"
+                            id="pet_name"
+                            value="{{ old('pet_name') }}"
+                            placeholder="Masukkan nama hewan"
+                        >
+
+                        @error('pet_name')
+                            <small>{{ $message }}</small>
+                        @enderror
+                    </div>
                 </div>
 
-                <hr>
+                <div class="form-group form-full">
+                    <label for="service_type">Pilih Layanan *</label>
 
-                <h3>Informasi Dokter dan Jadwal</h3>
+                    <select name="service_type" id="service_type" required>
+                        <option value="consultation" {{ old('service_type', 'consultation') === 'consultation' ? 'selected' : '' }}>
+                            Konsultasi
+                        </option>
+                        <option value="vaccination" {{ old('service_type') === 'vaccination' ? 'selected' : '' }}>
+                            Vaksinasi
+                        </option>
+                        <option value="health_check" {{ old('service_type') === 'health_check' ? 'selected' : '' }}>
+                            Cek Kesehatan
+                        </option>
+                    </select>
+
+                    @error('service_type')
+                        <small>{{ $message }}</small>
+                    @enderror
+                </div>
 
                 <div class="form-grid">
                     <div class="form-group form-full">
@@ -72,13 +129,6 @@
 
                         <select name="doctor_id" id="doctor_id" required>
                             <option value="">-- Pilih Dokter --</option>
-
-                            @foreach ($doctors as $doctor)
-                                <option value="{{ $doctor->id }}"
-                                    {{ old('doctor_id') == $doctor->id ? 'selected' : '' }}>
-                                    {{ $doctor->name }}
-                                </option>
-                            @endforeach
                         </select>
 
                         <small id="doctor_schedule"></small>
@@ -169,25 +219,91 @@
 
 <script>
     (function () {
+        var serviceType = document.getElementById('service_type');
         var doctor = document.getElementById('doctor_id');
         var date = document.getElementById('consultation_date');
         var time = document.getElementById('consultation_time');
         var hint = document.getElementById('slot_hint');
         var scheduleInfo = document.getElementById('doctor_schedule');
+        var petSource = document.getElementById('pet_source');
+        var registeredPetGroup = document.getElementById('registered-pet-group');
+        var externalPetGroup = document.getElementById('external-pet-group');
+
+        var petId = document.getElementById('pet_id');
+        var petType = document.getElementById('pet_type');
+
+        function updatePetSource() {
+            var isExternal = petSource.value === 'external';
+
+            registeredPetGroup.style.display = isExternal ? 'none' : 'block';
+            externalPetGroup.style.display = isExternal ? 'block' : 'none';
+
+            petId.required = !isExternal;
+            petId.disabled = isExternal;
+
+            petType.required = isExternal;
+            petType.disabled = !isExternal;
+
+            document.getElementById('pet_name').disabled = !isExternal;
+        }
 
         var oldTime = time.dataset.old || '';
+        var oldDoctor = @json(old('doctor_id'));
         var slotsUrl = @json(route('consultations.slots'));
         var schedules = @json($schedules);
+
+        var doctors = @json($doctors->map(function ($doctor) {
+            return [
+                'id' => $doctor->id,
+                'name' => $doctor->name,
+            ];
+        })->values());
+
+        function updateDoctors() {
+            var previousDoctor = doctor.value || String(oldDoctor || '');
+
+            doctor.innerHTML = '<option value="">-- Pilih Dokter --</option>';
+
+            doctors.forEach(function (item) {
+                var doctorSchedules = schedules[item.id] || [];
+
+                var hasService = doctorSchedules.some(function (schedule) {
+                    return schedule.service_type === serviceType.value;
+                });
+
+                if (hasService) {
+                    var option = document.createElement('option');
+                    option.value = item.id;
+                    option.textContent = item.name;
+
+                    if (String(item.id) === String(previousDoctor)) {
+                        option.selected = true;
+                    }
+
+                    doctor.appendChild(option);
+                }
+            });
+
+            showSchedule();
+        }
 
         function showSchedule() {
             var list = schedules[doctor.value] || [];
 
+            list = list.filter(function (item) {
+                return item.service_type === serviceType.value;
+            });
+
             if (!doctor.value) {
                 scheduleInfo.textContent = '';
             } else if (list.length === 0) {
-                scheduleInfo.textContent = 'Dokter ini belum memiliki jadwal praktik aktif.';
+                scheduleInfo.textContent = 'Dokter ini belum memiliki jadwal untuk layanan tersebut.';
             } else {
-                scheduleInfo.textContent = 'Jadwal praktik: ' + list.join(', ');
+                var scheduleNames = list.map(function (item) {
+                    return item.schedule;
+                });
+
+                scheduleInfo.textContent = 'Jadwal praktik: ' + scheduleNames.join(', ');
             }
         }
 
@@ -209,7 +325,8 @@
 
             var url = slotsUrl
                 + '?doctor_id=' + encodeURIComponent(doctor.value)
-                + '&date=' + encodeURIComponent(date.value);
+                + '&date=' + encodeURIComponent(date.value)
+                + '&service_type=' + encodeURIComponent(serviceType.value);
 
             fetch(url, { headers: { 'Accept': 'application/json' } })
                 .then(function (response) {
@@ -244,9 +361,31 @@
                 });
         }
 
-        doctor.addEventListener('change', loadSlots);
-        date.addEventListener('change', loadSlots);
+        serviceType.addEventListener('change', function () {
+            oldDoctor = '';
+            oldTime = '';
 
+            updateDoctors();
+            loadSlots();
+        });
+
+        doctor.addEventListener('change', function () {
+            oldTime = '';
+            loadSlots();
+        });
+
+        date.addEventListener('change', function () {
+            oldTime = '';
+            loadSlots();
+        });
+
+        petSource.addEventListener('change', updatePetSource);
+        updatePetSource();
+        
+        // Tampilkan dokter sesuai layanan saat halaman pertama kali dibuka
+        updateDoctors();
+
+        // Muat jam jika dokter dan tanggal sudah dipilih
         loadSlots();
     })();
 </script>
