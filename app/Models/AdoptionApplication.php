@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class AdoptionApplication extends Model
 {
@@ -43,5 +44,10 @@ class AdoptionApplication extends Model
     public function shelter()
     {
         return $this->belongsTo(Shelter::class);
+    }
+
+    public function payments(): MorphMany
+    {
+        return $this->morphMany(Payment::class, 'payable');
     }
 }

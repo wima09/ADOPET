@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('title', 'Tambah Hewan')
@@ -35,6 +36,25 @@
                 @csrf
 
                 <div class="form-grid">
+
+                    @if(auth()->user()->role === 'admin')
+                        <div class="form-group form-full">
+                            <label>Shelter *</label>
+
+                            <select name="shelter_id" required>
+                                <option value="">Pilih shelter</option>
+
+                                @foreach($shelters as $shelter)
+                                    <option
+                                        value="{{ $shelter->id }}"
+                                        @selected(old('shelter_id') == $shelter->id)
+                                    >
+                                        {{ $shelter->name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endif
 
                     <div class="form-group">
                         <label>Nama Hewan *</label>
@@ -126,13 +146,29 @@
                             <option value="tersedia" @selected(old('status', 'tersedia') === 'tersedia')>
                                 Tersedia
                             </option>
-                            <option value="proses" @selected(old('status') === 'proses')>
+                            <option value="proses_adopsi" @selected(old('status') === 'proses_adopsi')>
                                 Proses Adopsi
                             </option>
                             <option value="diadopsi" @selected(old('status') === 'diadopsi')>
                                 Diadopsi
                             </option>
                         </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Biaya Adopsi (Rp) *</label>
+
+                        <input
+                            type="number"
+                            name="adoption_fee"
+                            min="0"
+                            step="1000"
+                            value="{{ old('adoption_fee', 0) }}"
+                            placeholder="Contoh: 150000"
+                            required
+                        >
+
+                        <small>Isi 0 jika hewan tidak dikenakan biaya adopsi.</small>
                     </div>
 
                     <div class="form-group">

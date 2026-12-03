@@ -84,6 +84,51 @@
                             @endswitch
                         </div>
 
+                        @if ($application->status === 'approved' && $application->pet)
+
+                            @php
+                                $payment = $application->payments
+                                    ->where('service_type', 'adoption')
+                                    ->first();
+                            @endphp
+
+                            @if ($application->pet->adoption_fee > 0 && $payment)
+
+                                <div class="mt-3">
+                                    <p class="text-sm font-semibold mb-2">
+                                        Status Pembayaran:
+
+                                        @if ($payment->status === 'verified')
+                                            <span class="text-green-700">Berhasil diverifikasi</span>
+                                        @elseif ($payment->status === 'rejected')
+                                            <span class="text-red-600">Ditolak - Perlu unggah ulang</span>
+                                        @else
+                                            <span class="text-amber-700">Menunggu verifikasi</span>
+                                        @endif
+                                    </p>
+
+                                    <a href="{{ route('payments.show', $payment) }}"
+                                        class="btn-primary">
+                                        @if ($payment->status === 'rejected')
+                                            Unggah Ulang Bukti
+                                        @elseif ($payment->status === 'verified')
+                                            Lihat Pembayaran
+                                        @else
+                                            Bayar / Lihat Pembayaran
+                                        @endif
+                                    </a>
+                                </div>
+
+                            @elseif ($application->pet->adoption_fee == 0)
+
+                                <p class="text-sm font-semibold text-green-700 mt-3">
+                                    Adopsi gratis telah diselesaikan.
+                                </p>
+
+                            @endif
+
+                        @endif
+
                         <a href="{{ route('pets.index') }}"
                         class="btn-primary">
                             Cari Hewan

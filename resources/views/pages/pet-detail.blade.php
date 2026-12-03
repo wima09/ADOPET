@@ -16,7 +16,11 @@
 
             <div class="detail-image">
                 <img
-                    src="{{ $pet->image ?: 'https://placehold.co/800x700?text=AdoPet' }}"
+                    src="{{ $pet->image
+                        ? (filter_var($pet->image, FILTER_VALIDATE_URL)
+                            ? $pet->image
+                            : asset('storage/'.$pet->image))
+                        : 'https://placehold.co/800x700?text=AdoPet' }}"
                     alt="{{ $pet->name }}">
             </div>
 
@@ -33,6 +37,23 @@
                     ·
                     {{ $pet->category->name ?? 'Hewan' }}
                 </p>
+
+                <div class="mt-5 rounded-2xl border border-[#e5eadf] bg-[#f5f8f1] p-5">
+                    <p class="text-sm font-semibold text-stone-500">
+                        Biaya Adopsi
+                    </p>
+
+                    @if ($pet->adoption_fee > 0)
+                        <p class="mt-1 text-2xl font-extrabold text-[#2F5D3A]">
+                            Rp{{ number_format($pet->adoption_fee, 0, ',', '.') }}
+                        </p>
+                    @else
+                        <p class="mt-1 text-2xl font-extrabold text-[#2F5D3A]">
+                            Gratis
+                        </p>
+                    @endif
+                </div>
+
 
                 <div class="detail-meta">
                     <div>
@@ -66,10 +87,23 @@
                     mengajukan adopsi.
                 </div>
 
-                @if($pet->status === 'tersedia')
-                    <a href="{{ route('login') }}" class="btn-primary full-button">
-                        Login untuk Mengajukan Adopsi →
-                    </a>
+                @if ($pet->status === 'tersedia')
+                    @auth
+                        @if (auth()->user()->role === 'adopter')
+                            <a href="{{ route('adoptions.create', $pet) }}"
+                            class="btn-primary full-button">
+                                Ajukan Adopsi →
+                            </a>
+                        @else
+                            <button class="btn-outline full-button" disabled>
+                                Khusus Adopter
+                            </button>
+                        @endif
+                    @else
+                        <a href="{{ route('login') }}" class="btn-primary full-button">
+                            Login untuk Mengajukan Adopsi →
+                        </a>
+                    @endauth
                 @else
                     <button class="btn-outline full-button" disabled>
                         Hewan Tidak Tersedia

@@ -7,7 +7,7 @@
 
 <section class="page-banner">
     <div class="container">
-        <span class="eyebrow"> ADOPET SERVICES</span>
+        <span class="eyebrow">ADOPET SERVICES</span>
         <h1>Layanan Perawatan Hewan</h1>
         <p>Perawatan terbaik untuk sahabat kesayanganmu.</p>
     </div>
@@ -29,7 +29,17 @@
                     <h3>{{ $service[1] }}</h3>
                     <p>{{ $service[2] }}</p>
 
-                    <a href="{{ route('login') }}" class="btn-card">
+                    @php
+                        $bookingUrl = route('login');
+
+                        if (Auth::check() && Auth::user()->role === 'adopter') {
+                            $bookingUrl = $service[1] === 'Grooming'
+                                ? route('grooming.create')
+                                : route('consultations.create');
+                        }
+                    @endphp
+
+                    <a href="{{ $bookingUrl }}" class="btn-card">
                         Booking Sekarang →
                     </a>
                 </div>

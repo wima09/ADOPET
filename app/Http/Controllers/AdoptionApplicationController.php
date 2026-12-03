@@ -13,7 +13,7 @@ class AdoptionApplicationController extends Controller
 {
     /*
     |--------------------------------------------------------------------------
-    | Menu "Pengajuan Adopsi" - arahkan sesuai role
+    | Menu Pengajuan Adopsi
     |--------------------------------------------------------------------------
     */
 
@@ -32,10 +32,9 @@ class AdoptionApplicationController extends Controller
         abort(403);
     }
 
-
     /*
     |--------------------------------------------------------------------------
-    | Form pengajuan
+    | Form Pengajuan
     |--------------------------------------------------------------------------
     */
 
@@ -54,10 +53,9 @@ class AdoptionApplicationController extends Controller
         return view('adoptions.create', compact('pet'));
     }
 
-
     /*
     |--------------------------------------------------------------------------
-    | Simpan pengajuan
+    | Simpan Pengajuan
     |--------------------------------------------------------------------------
     */
 
@@ -84,12 +82,6 @@ class AdoptionApplicationController extends Controller
                 ->with('error', 'Hewan ini sudah tidak tersedia.');
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Pastikan shelter pemilik hewan ditemukan
-        |--------------------------------------------------------------------------
-        */
-
         $shelterId = $pet->shelter_id;
 
         if (!$shelterId || !Shelter::whereKey($shelterId)->exists()) {
@@ -97,12 +89,6 @@ class AdoptionApplicationController extends Controller
                 ->withInput()
                 ->with('error', 'Data shelter untuk hewan ini belum tersedia.');
         }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Cek pengajuan sebelumnya
-        |--------------------------------------------------------------------------
-        */
 
         $existing = AdoptionApplication::where('pet_id', $pet->id)
             ->where('adopter_id', Auth::id())
@@ -115,27 +101,18 @@ class AdoptionApplicationController extends Controller
                 ->with('error', 'Kamu sudah memiliki pengajuan aktif untuk hewan ini.');
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Simpan pengajuan
-        |--------------------------------------------------------------------------
-        */
-
         AdoptionApplication::create([
             'pet_id' => $pet->id,
             'adopter_id' => Auth::id(),
             'shelter_id' => $shelterId,
-
             'full_name' => $validated['full_name'],
             'phone' => $validated['phone'],
             'address' => $validated['address'],
             'occupation' => $validated['occupation'],
-
             'reason' => $validated['reason'],
             'housing_condition' => $validated['housing_condition'],
             'experience' => $validated['experience'],
             'commitment' => $validated['commitment'],
-
             'status' => 'pending',
         ]);
 
@@ -144,10 +121,9 @@ class AdoptionApplicationController extends Controller
             ->with('success', 'Pengajuan adopsi berhasil dikirim!');
     }
 
-
     /*
     |--------------------------------------------------------------------------
-    | Riwayat adopter
+    | Riwayat Adopter
     |--------------------------------------------------------------------------
     */
 
@@ -158,20 +134,19 @@ class AdoptionApplicationController extends Controller
         }
 
         $applications = AdoptionApplication::with([
-                'pet',
-                'shelter',
-            ])
+            'pet',
+            'shelter',
+            'payments',
+        ])
             ->where('adopter_id', Auth::id())
             ->latest()
             ->paginate(10);
-
         return view('adoptions.my', compact('applications'));
     }
 
-
     /*
     |--------------------------------------------------------------------------
-    | Detail pengajuan adopter
+    | Detail Pengajuan Adopter
     |--------------------------------------------------------------------------
     */
 
@@ -190,10 +165,9 @@ class AdoptionApplicationController extends Controller
         return view('adoptions.show', compact('application'));
     }
 
-
     /*
     |--------------------------------------------------------------------------
-    | Daftar pengajuan (shelter: miliknya saja, admin: semua)
+    | Daftar Pengajuan Shelter dan Admin
     |--------------------------------------------------------------------------
     */
 
@@ -216,7 +190,6 @@ class AdoptionApplicationController extends Controller
             'adopter',
         ]);
 
-        // Shelter hanya melihat pengajuan miliknya, admin melihat semua
         if ($role === 'shelter') {
             $query->where('shelter_id', $shelter->id);
         }
@@ -242,10 +215,9 @@ class AdoptionApplicationController extends Controller
         );
     }
 
-
     /*
     |--------------------------------------------------------------------------
-    | Detail pengajuan (shelter: miliknya saja, admin: semua)
+    | Detail Pengajuan Shelter dan Admin
     |--------------------------------------------------------------------------
     */
 
@@ -273,10 +245,9 @@ class AdoptionApplicationController extends Controller
         );
     }
 
-
     /*
     |--------------------------------------------------------------------------
-    | Persetujuan atau penolakan (khusus shelter)
+    | Persetujuan atau Penolakan Shelter
     |--------------------------------------------------------------------------
     */
 
@@ -298,18 +269,16 @@ class AdoptionApplicationController extends Controller
         ]);
 
         try {
-            DB::transaction(function () use ($application, $validated) {
-
-                /*
-                |--------------------------------------------------------------------------
-                | Kunci data hewan agar tidak disetujui bersamaan
-                |--------------------------------------------------------------------------
-                */
-
+            $isFreeAdoption = DB::transaction(function () use (
+                $application,
+                $validated
+            ) {
+                // Kunci data hewan
                 $pet = Pet::whereKey($application->pet_id)
                     ->lockForUpdate()
                     ->firstOrFail();
 
+                // Kunci data pengajuan
                 $lockedApplication = AdoptionApplication::whereKey($application->id)
                     ->lockForUpdate()
                     ->firstOrFail();
@@ -320,68 +289,88 @@ class AdoptionApplicationController extends Controller
                     );
                 }
 
-                if ($validated['decision'] === 'approved') {
-
-                    if ($pet->status !== 'tersedia') {
-                        throw new \RuntimeException(
-                            'Hewan ini sudah tidak tersedia untuk diadopsi.'
-                        );
-                    }
-
-                    $lockedApplication->update([
-                        'status' => 'approved',
-                        'review_notes' => $validated['review_notes'] ?? null,
-                        'reviewed_at' => now(),
-                    ]);
-
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Tandai hewan sudah diadopsi
-                    |--------------------------------------------------------------------------
-                    */
-
-                    $pet->update([
-                        'status' => 'diadopsi',
-                    ]);
-
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Tutup pengajuan pending lain untuk hewan yang sama
-                    |--------------------------------------------------------------------------
-                    */
-
-                    AdoptionApplication::where('pet_id', $pet->id)
-                        ->where('id', '!=', $lockedApplication->id)
-                        ->where('status', 'pending')
-                        ->update([
-                            'status' => 'rejected',
-                            'review_notes' => 'Hewan telah diadopsi oleh calon adopter lain.',
-                            'reviewed_at' => now(),
-                        ]);
-
-                } else {
-
+                if ($validated['decision'] === 'rejected') {
                     $lockedApplication->update([
                         'status' => 'rejected',
                         'review_notes' => $validated['review_notes'] ?? null,
                         'reviewed_at' => now(),
                     ]);
+
+                    return false;
                 }
+
+                if ($pet->status !== 'tersedia') {
+                    throw new \RuntimeException(
+                        'Hewan ini sudah tidak tersedia untuk diadopsi.'
+                    );
+                }
+
+                $isFree = (int) $pet->adoption_fee === 0;
+
+                // Setujui pengajuan
+                $lockedApplication->update([
+                    'status' => 'approved',
+                    'review_notes' => $validated['review_notes'] ?? null,
+                    'reviewed_at' => now(),
+                ]);
+
+                if ($isFree) {
+                    // Adopsi gratis langsung selesai
+                    $pet->update([
+                        'status' => 'diadopsi',
+                    ]);
+                } else {
+                    // Adopsi berbayar menunggu pembayaran
+                    $pet->update([
+                        'status' => 'proses_adopsi',
+                    ]);
+
+                    // Cegah pembuatan tagihan ganda
+                    $existingPayment = $lockedApplication->payments()
+                        ->where('service_type', 'adoption')
+                        ->first();
+
+                    if (!$existingPayment) {
+                        $lockedApplication->payments()->create([
+                            'user_id' => $lockedApplication->adopter_id,
+                            'service_type' => 'adoption',
+                            'amount' => $pet->adoption_fee,
+                            'payment_method' => 'bank_transfer',
+                            'status' => 'pending',
+                        ]);
+                    }
+                }
+
+                // Tutup pengajuan lain untuk hewan yang sama
+                AdoptionApplication::where('pet_id', $pet->id)
+                    ->where('id', '!=', $lockedApplication->id)
+                    ->where('status', 'pending')
+                    ->update([
+                        'status' => 'rejected',
+                        'review_notes' => 'Hewan telah disetujui untuk calon adopter lain.',
+                        'reviewed_at' => now(),
+                    ]);
+
+                return $isFree;
             });
 
         } catch (\RuntimeException $e) {
-
             return back()->with('error', $e->getMessage());
+        }
 
+        if ($validated['decision'] === 'rejected') {
+            return redirect()
+                ->route('shelter.adoptions.index')
+                ->with('success', 'Pengajuan berhasil ditolak.');
         }
 
         return redirect()
             ->route('shelter.adoptions.index')
             ->with(
                 'success',
-                $validated['decision'] === 'approved'
-                    ? 'Pengajuan berhasil disetujui. Hewan telah ditandai diadopsi.'
-                    : 'Pengajuan berhasil ditolak.'
+                $isFreeAdoption
+                    ? 'Pengajuan disetujui. Adopsi gratis berhasil diselesaikan.'
+                    : 'Pengajuan disetujui. Tagihan pembayaran berhasil dibuat.'
             );
     }
 }

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 
 class ConsultationRequest extends Model
@@ -47,5 +48,9 @@ class ConsultationRequest extends Model
     public function externalPet(): BelongsTo
     {
         return $this->belongsTo(ExternalPet::class, 'external_pet_id');
+    }
+    public function payments(): MorphMany
+    {
+        return $this->morphMany(Payment::class, 'payable');
     }
 }

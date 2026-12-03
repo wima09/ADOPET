@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
@@ -92,6 +91,19 @@
 <body class="min-h-screen antialiased">
 
     @hasSection('content')
+        @auth
+            @unless (request()->routeIs('dashboard') || request()->is('pets'))
+                <div class="bg-[#FAF5EC] pt-5">
+                    <div class="adopet-container">
+                        <a href="{{ route('dashboard') }}"
+                            class="adopet-button-outline text-sm">
+                            ← Kembali ke Dashboard
+                        </a>
+                    </div>
+                </div>
+            @endunless
+        @endauth
+
         @yield('content')
     @else
         <div class="min-h-screen bg-[#FAF5EC]">
@@ -106,6 +118,17 @@
             @endisset
 
             <main>
+                @auth
+                    @unless (request()->routeIs('dashboard') || request()->is('pets'))
+                        <div class="adopet-container pt-5">
+                            <a href="{{ route('dashboard') }}"
+                                class="adopet-button-outline text-sm">
+                                ← Kembali ke Dashboard
+                            </a>
+                        </div>
+                    @endunless
+                @endauth
+
                 {{ $slot }}
             </main>
         </div>

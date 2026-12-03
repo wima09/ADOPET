@@ -1,3 +1,4 @@
+
 @php
     $role = Auth::user()->role;
 
@@ -5,15 +6,17 @@
     $menus = match ($role) {
         'admin' => [
             ['Dashboard', 'dashboard', ['dashboard']],
-            ['Hewan', 'management.pets.index', ['management.pets.*']],
+            ['Kelola Hewan', 'management.pets.index', ['management.pets.*']],
             ['Kategori', 'management.categories.index', ['management.categories.*']],
             ['Pengajuan Adopsi', 'shelter.adoptions.index', ['shelter.adoptions.*']],
             ['Konsultasi', 'consultations.index', ['consultations.*']],
+            ['Kelola Pembayaran', 'admin.payments.index', ['admin.payments.*']],
         ],
         'shelter' => [
             ['Dashboard', 'dashboard', ['dashboard']],
             ['Kelola Hewan', 'management.pets.index', ['management.pets.*']],
             ['Pengajuan Adopsi', 'shelter.adoptions.index', ['shelter.adoptions.*']],
+            ['Kelola Pembayaran', 'shelter.payments.index', ['shelter.payments.*']],
         ],
         'doctor' => [
             ['Dashboard', 'dashboard', ['dashboard']],
@@ -22,9 +25,9 @@
         ],
         default => [
             ['Dashboard', 'dashboard', ['dashboard']],
-            ['Hewan', 'pets.index', ['pets.*']],
-            ['Pengajuan Adopsi', 'adoptions.index', ['adoptions.*']],
+            ['Adopsi Hewan', 'pets.index', ['pets.*']],
             ['Konsultasi Dokter', 'consultations.create', ['consultations.create']],
+            ['Riwayat Pengajuan Adopsi', 'adoptions.index', ['adoptions.*']],
             ['Riwayat Konsultasi', 'consultations.my', ['consultations.my']],
         ],
     };

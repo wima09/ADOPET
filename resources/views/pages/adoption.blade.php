@@ -25,15 +25,9 @@
                 <span class="hidden text-sm font-semibold text-stone-600 sm:inline">
                     Halo, {{ auth()->user()->name }}
                 </span>
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button class="rounded-xl bg-[#2F5D3A] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1F4128]">
-                        Keluar
-                    </button>
-                </form>
             @else
                 <a href="{{ route('login') }}"
-                   class="rounded-xl border border-[#2F5D3A] px-4 py-2.5 text-sm font-bold text-[#2F5D3A] hover:bg-[#edf3ed]">
+                class="rounded-xl border border-[#2F5D3A] px-4 py-2.5 text-sm font-bold text-[#2F5D3A] hover:bg-[#edf3ed]">
                     Masuk
                 </a>
             @endauth
@@ -163,6 +157,20 @@
                         <p class="text-sm text-stone-500">
                             {{ $pet->breed ?: 'Ras campuran' }}
                         </p>
+
+                        <div class="mt-3">
+                            @if ($pet->adoption_fee > 0)
+                                <span class="text-lg font-extrabold text-[#2F5D3A]">
+                                    Rp{{ number_format($pet->adoption_fee, 0, ',', '.') }}
+                                </span>
+                            @else
+                                <span class="text-lg font-extrabold text-[#2F5D3A]">
+                                    Gratis
+                                </span>
+                            @endif
+
+                            <p class="text-xs text-stone-400">Biaya adopsi</p>
+                        </div>
 
                         <div class="mt-5 flex gap-2">
                             <span class="rounded-lg bg-[#f4f5f0] px-3 py-2 text-xs font-semibold text-stone-600">

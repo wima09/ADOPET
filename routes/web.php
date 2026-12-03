@@ -10,6 +10,8 @@ use App\Http\Controllers\PetController;
 use App\Http\Controllers\PetManagementController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\GroomingRequestController;
 
 // Halaman publik
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -70,6 +72,51 @@ Route::middleware('auth')->group(function () {
     Route::post('/consultations', [ConsultationRequestController::class, 'store'])->name('consultations.store');
     Route::get('/consultations/my', [ConsultationRequestController::class, 'myRequests'])->name('consultations.my');
     Route::patch('/consultations/{consultation}/cancel', [ConsultationRequestController::class, 'cancel'])->name('consultations.cancel');
+
+        // Pembayaran - Pengguna
+    Route::get('/payments/{payment}', [PaymentController::class, 'show'])
+        ->name('payments.show');
+
+    Route::post('/payments/{payment}/proof', [PaymentController::class, 'uploadProof'])
+        ->name('payments.proof');
+
+    // Pembayaran - Admin
+    Route::get('/admin/payments', [PaymentController::class, 'index'])
+        ->name('admin.payments.index');
+
+    Route::patch('/admin/payments/{payment}/verify', [PaymentController::class, 'verify'])
+        ->name('admin.payments.verify');
+
+    // Pembayaran - Shelter
+    Route::get('/shelter/payments', [PaymentController::class, 'index'])
+        ->name('shelter.payments.index');
+
+    Route::patch('/shelter/payments/{payment}/verify', [PaymentController::class, 'verify'])
+        ->name('shelter.payments.verify');
+
+    // Grooming - Adopter
+    Route::get('/grooming/create', [GroomingRequestController::class, 'create'])
+        ->name('grooming.create');
+
+    Route::post('/grooming', [GroomingRequestController::class, 'store'])
+        ->name('grooming.store');
+
+    Route::get('/grooming/my', [GroomingRequestController::class, 'myRequests'])
+        ->name('grooming.my');
+
+    Route::post('/grooming/{grooming}/accept-price', [GroomingRequestController::class, 'acceptPrice'])
+        ->name('grooming.accept-price');
+
+    // Grooming - Shelter
+    Route::get('/shelter/grooming', [GroomingRequestController::class, 'index'])
+        ->name('shelter.grooming.index');
+
+    Route::patch('/shelter/grooming/{grooming}/price', [GroomingRequestController::class, 'setPrice'])
+        ->name('shelter.grooming.price');
+
+    Route::patch('/shelter/grooming/{grooming}/status', [GroomingRequestController::class, 'updateStatus'])
+        ->name('shelter.grooming.status');
+
 });
 
 require __DIR__ . '/auth.php';

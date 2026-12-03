@@ -18,10 +18,6 @@
     <div class="container">
 
         <div class="form-page-header">
-            <a href="{{ route('dashboard') }}" class="back-link">
-                &larr; Kembali ke Dashboard
-            </a>
-
             <h1>Riwayat Konsultasi</h1>
             <p>
                 Pantau seluruh permintaan konsultasi kesehatan hewan

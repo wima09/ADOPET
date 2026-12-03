@@ -89,7 +89,11 @@
 
                     <div class="pet-image">
                         <img
-                            src="{{ $pet->image ?: 'https://placehold.co/600x400?text=AdoPet' }}"
+                            src="{{ $pet->image
+                                ? (filter_var($pet->image, FILTER_VALIDATE_URL)
+                                    ? $pet->image
+                                    : asset('storage/'.$pet->image))
+                                : 'https://placehold.co/600x400?text=AdoPet' }}"
                             alt="{{ $pet->name }}">
 
                         <span class="pet-badge">Tersedia</span>

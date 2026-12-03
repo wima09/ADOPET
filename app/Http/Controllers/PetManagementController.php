@@ -11,20 +11,20 @@ use Illuminate\Support\Facades\Storage;
 class PetManagementController extends Controller
 {
     /**
-     * Daftar hewan untuk admin dan petugas shelter.
+     * Daftar hewan untuk admin dan shelter.
      */
-        public function index(Request $request)
+    public function index(Request $request)
     {
         $user = $request->user();
 
-        $query = Pet::with(['category', 'shelter'])
-            ->latest();
+        $query = Pet::with(['category', 'shelter'])->latest();
 
         if ($user->role === 'shelter') {
             $shelter = Shelter::where('user_id', $user->id)->first();
 
             if (!$shelter) {
                 $pets = collect();
+
                 return view('management.pets.index', compact('pets'));
             }
 
@@ -52,11 +52,18 @@ class PetManagementController extends Controller
     /**
      * Form tambah hewan.
      */
-    public function create()
+    public function create(Request $request)
     {
         $categories = PetCategory::orderBy('name')->get();
 
-        return view('management.pets.create', compact('categories'));
+        $shelters = $request->user()->role === 'admin'
+            ? Shelter::orderBy('name')->get()
+            : collect();
+
+        return view('management.pets.create', compact(
+            'categories',
+            'shelters'
+        ));
     }
 
     /**
@@ -64,6 +71,8 @@ class PetManagementController extends Controller
      */
     public function store(Request $request)
     {
+        $isAdmin = $request->user()->role === 'admin';
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'pet_category_id' => ['required', 'exists:pet_categories,id'],
@@ -73,18 +82,37 @@ class PetManagementController extends Controller
             'size' => ['required', 'in:Kecil,Sedang,Besar'],
             'description' => ['required', 'string'],
             'health_status' => ['required', 'string', 'max:255'],
-            'status' => ['required', 'in:tersedia,diadopsi,proses'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'adoption_fee' => ['required', 'integer', 'min:0'],
+            'status' => [
+                'required',
+                'in:tersedia,proses_adopsi,diadopsi'
+            ],
+            'image' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:2048'
+            ],
+            'shelter_id' => $isAdmin
+                ? ['required', 'exists:shelters,id']
+                : ['prohibited'],
         ]);
 
-        $shelter = $this->getShelterForUser($request);
+        if ($isAdmin) {
+            $shelter = Shelter::findOrFail($validated['shelter_id']);
+        } else {
+            $shelter = Shelter::where(
+                'user_id',
+                $request->user()->id
+            )->first();
 
-        if (!$shelter) {
-            return back()
-                ->withInput()
-                ->withErrors([
-                    'shelter' => 'Akun petugas belum memiliki data shelter.',
-                ]);
+            if (!$shelter) {
+                return back()
+                    ->withInput()
+                    ->withErrors([
+                        'shelter' => 'Akun shelter belum memiliki data shelter.'
+                    ]);
+            }
         }
 
         if ($request->hasFile('image')) {
@@ -94,14 +122,19 @@ class PetManagementController extends Controller
 
         $validated['shelter_id'] = $shelter->id;
 
+        unset($validated['shelter_id']);
+
+        $validated['shelter_id'] = $shelter->id;
+
         Pet::create($validated);
 
-        return redirect()->route('management.pets.index')
+        return redirect()
+            ->route('management.pets.index')
             ->with('success', 'Data hewan berhasil ditambahkan.');
     }
 
     /**
-     * Form edit.
+     * Form edit hewan.
      */
     public function edit(Pet $pet, Request $request)
     {
@@ -109,15 +142,25 @@ class PetManagementController extends Controller
 
         $categories = PetCategory::orderBy('name')->get();
 
-        return view('management.pets.edit', compact('pet', 'categories'));
+        $shelters = $request->user()->role === 'admin'
+            ? Shelter::orderBy('name')->get()
+            : collect();
+
+        return view('management.pets.edit', compact(
+            'pet',
+            'categories',
+            'shelters'
+        ));
     }
 
     /**
-     * Update data.
+     * Memperbarui data hewan.
      */
     public function update(Request $request, Pet $pet)
     {
         $this->authorizePet($pet, $request);
+
+        $isAdmin = $request->user()->role === 'admin';
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -128,12 +171,40 @@ class PetManagementController extends Controller
             'size' => ['required', 'in:Kecil,Sedang,Besar'],
             'description' => ['required', 'string'],
             'health_status' => ['required', 'string', 'max:255'],
-            'status' => ['required', 'in:tersedia,diadopsi,proses'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'adoption_fee' => ['required', 'integer', 'min:0'],
+            'status' => [
+                'required',
+                'in:tersedia,proses_adopsi,diadopsi'
+            ],
+            'image' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:2048'
+            ],
+            'shelter_id' => $isAdmin
+                ? ['required', 'exists:shelters,id']
+                : ['prohibited'],
         ]);
 
+        if ($isAdmin) {
+            $shelter = Shelter::findOrFail($validated['shelter_id']);
+        } else {
+            $shelter = Shelter::where(
+                'user_id',
+                $request->user()->id
+            )->first();
+
+            if (!$shelter || $pet->shelter_id !== $shelter->id) {
+                abort(403, 'Kamu tidak memiliki akses ke data hewan ini.');
+            }
+        }
+
         if ($request->hasFile('image')) {
-            if ($pet->image && !filter_var($pet->image, FILTER_VALIDATE_URL)) {
+            if (
+                $pet->image &&
+                !filter_var($pet->image, FILTER_VALIDATE_URL)
+            ) {
                 Storage::disk('public')->delete($pet->image);
             }
 
@@ -141,44 +212,38 @@ class PetManagementController extends Controller
                 ->store('pets', 'public');
         }
 
+        $validated['shelter_id'] = $shelter->id;
+
         $pet->update($validated);
 
-        return redirect()->route('management.pets.index')
+        return redirect()
+            ->route('management.pets.index')
             ->with('success', 'Data hewan berhasil diperbarui.');
     }
 
     /**
-     * Hapus hewan.
+     * Menghapus hewan.
      */
     public function destroy(Pet $pet, Request $request)
     {
         $this->authorizePet($pet, $request);
 
-        if ($pet->image && !filter_var($pet->image, FILTER_VALIDATE_URL)) {
+        if (
+            $pet->image &&
+            !filter_var($pet->image, FILTER_VALIDATE_URL)
+        ) {
             Storage::disk('public')->delete($pet->image);
         }
 
         $pet->delete();
 
-        return redirect()->route('management.pets.index')
+        return redirect()
+            ->route('management.pets.index')
             ->with('success', 'Data hewan berhasil dihapus.');
     }
 
     /**
-     * Mendapatkan shelter sesuai role.
-     */
-    private function getShelterForUser(Request $request)
-    {
-        if ($request->user()->role === 'admin') {
-            // Admin menggunakan shelter yang sudah tersedia.
-            return Shelter::first();
-        }
-
-        return Shelter::where('user_id', $request->user()->id)->first();
-    }
-
-    /**
-     * Membatasi petugas hanya untuk hewan shelter miliknya.
+     * Memastikan shelter hanya mengakses hewan miliknya.
      */
     private function authorizePet(Pet $pet, Request $request): void
     {
@@ -186,8 +251,10 @@ class PetManagementController extends Controller
             return;
         }
 
-        $shelter = Shelter::where('user_id', $request->user()->id)
-            ->first();
+        $shelter = Shelter::where(
+            'user_id',
+            $request->user()->id
+        )->first();
 
         if (!$shelter || $pet->shelter_id !== $shelter->id) {
             abort(403, 'Kamu tidak memiliki akses ke data hewan ini.');

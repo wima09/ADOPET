@@ -57,13 +57,15 @@ $cardColumns = count($cards) === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3';
                         {{ $hero['text'] }}
                     </p>
 
-                    <div class="mt-7 flex flex-wrap gap-3">
-                        <a href="{{ $hero['button_url'] }}"
-                            class="inline-flex items-center gap-2 bg-[#FAF5EC] text-[#2F5D3A] px-5 py-3 rounded-xl font-bold text-sm hover:bg-[#E8EEE5] transition">
-                            {{ $hero['button_label'] }}
-                            <span>→</span>
-                        </a>
-                    </div>
+                    @if (Auth::user()->role === 'shelter')
+                        <div class="mt-7 flex flex-wrap gap-3">
+                            <a href="{{ route('shelter.payments.index') }}"
+                                class="inline-flex items-center gap-2 border border-white/50 text-white px-5 py-3 rounded-xl font-bold text-sm hover:bg-white/10 transition">
+                                Kelola Pembayaran
+                                <span>→</span>
+                            </a>
+                        </div>
+                    @endif
                 </div>
             </div>
 
@@ -131,13 +133,6 @@ $cardColumns = count($cards) === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3';
                         <h3 class="text-lg font-bold text-[#2F5D3A]">
                             {{ $section['title'] }}
                         </h3>
-
-                        @if (!empty($section['link']) && !in_array(Auth::user()->role, ['adopter', 'doctor']))
-                            <a href="{{ $section['link']['url'] }}"
-                                class="text-sm font-semibold text-[#8B5E3C] hover:text-[#5C3D2A] transition whitespace-nowrap">
-                                {{ $section['link']['label'] }} →
-                            </a>
-                        @endif
                     </div>
 
                     {{-- Jumlah per status --}}
@@ -281,12 +276,6 @@ $cardColumns = count($cards) === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3';
                             menemukan keluarga yang penuh kasih.
                         </p>
                     </div>
-
-                    <a href="{{ $hero['button_url'] }}"
-                        class="mt-6 inline-flex items-center justify-center gap-2 bg-[#2F5D3A] text-white px-5 py-3 rounded-xl font-semibold text-sm hover:bg-[#1F4128] transition">
-                        {{ $hero['button_label'] }}
-                        <span>→</span>
-                    </a>
                 </div>
 
             </div>

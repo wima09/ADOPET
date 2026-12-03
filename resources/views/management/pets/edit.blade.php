@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('title', 'Edit Hewan')
@@ -36,6 +37,25 @@
                 @method('PUT')
 
                 <div class="form-grid">
+
+                    @if(auth()->user()->role === 'admin')
+                        <div class="form-group form-full">
+                            <label>Shelter *</label>
+
+                            <select name="shelter_id" required>
+                                <option value="">Pilih shelter</option>
+
+                                @foreach($shelters as $shelter)
+                                    <option
+                                        value="{{ $shelter->id }}"
+                                        @selected(old('shelter_id', $pet->shelter_id) == $shelter->id)
+                                    >
+                                        {{ $shelter->name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endif
 
                     <div class="form-group">
                         <label>Nama Hewan *</label>
@@ -128,7 +148,7 @@
                                 Tersedia
                             </option>
 
-                            <option value="proses" @selected(old('status', $pet->status) === 'proses')>
+                            <option value="proses_adopsi" @selected(old('status', $pet->status) === 'proses_adopsi')>
                                 Proses Adopsi
                             </option>
 
@@ -136,6 +156,21 @@
                                 Diadopsi
                             </option>
                         </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Biaya Adopsi (Rp) *</label>
+
+                        <input
+                            type="number"
+                            name="adoption_fee"
+                            min="0"
+                            step="1000"
+                            value="{{ old('adoption_fee', $pet->adoption_fee) }}"
+                            required
+                        >
+
+                        <small>Isi 0 jika hewan tidak dikenakan biaya adopsi.</small>
                     </div>
 
                     <div class="form-group">
@@ -160,7 +195,6 @@
                     </div>
 
                     <div class="form-group form-full">
-
                         <label>Foto Saat Ini</label>
 
                         @if($pet->image)
@@ -172,7 +206,6 @@
                         @else
                             <p>Belum ada foto.</p>
                         @endif
-
                     </div>
 
                     <div class="form-group form-full">

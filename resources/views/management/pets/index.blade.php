@@ -75,6 +75,7 @@
                         <th>Kategori</th>
                         <th>Gender</th>
                         <th>Umur</th>
+                        <th>Harga Adopsi</th>
                         <th>Status</th>
                         @if(auth()->user()->role === 'admin')
                             <th>Shelter</th>
@@ -118,6 +119,14 @@
                             <td>{{ $pet->age_months }} bulan</td>
 
                             <td>
+                                <strong>
+                                    {{ $pet->adoption_fee > 0
+                                        ? 'Rp' . number_format($pet->adoption_fee, 0, ',', '.')
+                                        : 'Gratis' }}
+                                </strong>
+                            </td>
+
+                            <td>
                                 <span class="status-badge status-{{ $pet->status }}">
                                     {{ ucfirst($pet->status) }}
                                 </span>
@@ -158,7 +167,7 @@
                     @empty
 
                         <tr>
-                            <td colspan="7" class="table-empty">
+                            <td colspan="{{ auth()->user()->role === 'admin' ? 8 : 7 }}" class="table-empty">
                                 Belum ada data hewan.
                             </td>
                         </tr>

@@ -23,6 +23,7 @@ class Pet extends Model
         'description',
         'image',
         'health_status',
+        'adoption_fee',
         'status',
     ];
 
@@ -55,5 +56,12 @@ class Pet extends Model
     {
         return $this->hasMany(ConsultationRequest::class, 'pet_id');
     }
+
+    public function groomingRequests(): HasMany
+    {
+        return $this->hasMany(GroomingRequest::class);
+    }
+
+    
 
 }
