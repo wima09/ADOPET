@@ -12,6 +12,8 @@ use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\GroomingRequestController;
+use App\Http\Controllers\GroomingServiceController;
+use App\Http\Controllers\IncomeReportController;
 
 // Halaman publik
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -116,7 +118,26 @@ Route::middleware('auth')->group(function () {
 
     Route::patch('/shelter/grooming/{grooming}/status', [GroomingRequestController::class, 'updateStatus'])
         ->name('shelter.grooming.status');
+        
+    // Kelola layanan dan harga Grooming - Shelter
+    Route::get('/shelter/grooming-services', [GroomingServiceController::class, 'index'])
+        ->name('shelter.grooming-services.index');
 
+    Route::post('/shelter/grooming-services', [GroomingServiceController::class, 'store'])
+        ->name('shelter.grooming-services.store');
+
+    Route::put('/shelter/grooming-services/{service}', [GroomingServiceController::class, 'update'])
+        ->name('shelter.grooming-services.update');
+
+    Route::delete('/shelter/grooming-services/{service}', [GroomingServiceController::class, 'destroy'])
+        ->name('shelter.grooming-services.destroy');
+
+    // Rekap penghasilan - Admin dan Shelter
+    Route::get('/admin/reports/income', [IncomeReportController::class, 'index'])
+        ->name('admin.reports.income');
+
+    Route::get('/shelter/reports/income', [IncomeReportController::class, 'index'])
+        ->name('shelter.reports.income');
 });
 
 require __DIR__ . '/auth.php';

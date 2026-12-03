@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ConsultationRequest;
 use App\Models\DoctorAvailability;
 use App\Models\ExternalPet;
+use App\Models\GroomingRequest;
 use App\Models\Pet;
 use App\Models\User;
 use Carbon\Carbon;
@@ -28,7 +29,12 @@ class ConsultationRequestController extends Controller
 
         abort_unless(in_array($user->role, ['doctor', 'admin'], true), 403);
 
-        $query = ConsultationRequest::with(['pet.category', 'externalPet', 'user', 'doctor'])
+        $query = ConsultationRequest::with([
+            'pet.category',
+            'externalPet',
+            'user',
+            'doctor'
+        ])
             ->orderByDesc('consultation_date')
             ->orderByDesc('consultation_time');
 
@@ -121,7 +127,6 @@ class ConsultationRequestController extends Controller
     {
         abort_unless(Auth::user()->role === 'adopter', 403);
 
-        
         $validated = $request->validate([
             'pet_source' => ['required', Rule::in(['adopet', 'external'])],
 
@@ -152,9 +157,6 @@ class ConsultationRequestController extends Controller
             'reason' => ['required', 'string', 'max:2000'],
         ]);
 
-
-        
-
         // Menentukan hewan yang akan dikonsultasikan
         $petId = null;
         $externalPetId = null;
@@ -166,7 +168,6 @@ class ConsultationRequestController extends Controller
                 ->firstOrFail();
 
             $petId = $pet->id;
-
         } else {
             // Hewan berasal dari luar ADOPET
             $petType = trim($validated['pet_type']);
@@ -207,8 +208,12 @@ class ConsultationRequestController extends Controller
             ->firstOrFail();
 
         try {
-            DB::transaction(function () use ($validated, $doctor, $petId, $externalPetId) {
-
+            DB::transaction(function () use (
+                $validated,
+                $doctor,
+                $petId,
+                $externalPetId
+            ) {
                 // Jam harus termasuk slot yang masih tersedia
                 $slots = $this->availableSlots(
                     $doctor->id,
@@ -227,8 +232,12 @@ class ConsultationRequestController extends Controller
                     'doctor_id' => $doctor->id,
                     'pet_id' => $petId,
                     'external_pet_id' => $externalPetId,
-                    'pet_type' => $validated['pet_source'] === 'external' ? $validated['pet_type'] : null,
-                    'pet_name' => $validated['pet_source'] === 'external' ? ($validated['pet_name'] ?? null) : null,
+                    'pet_type' => $validated['pet_source'] === 'external'
+                        ? $validated['pet_type']
+                        : null,
+                    'pet_name' => $validated['pet_source'] === 'external'
+                        ? ($validated['pet_name'] ?? null)
+                        : null,
                     'service_type' => $validated['service_type'],
                     'consultation_date' => $validated['consultation_date'],
                     'consultation_time' => $validated['consultation_time'],
@@ -249,7 +258,7 @@ class ConsultationRequestController extends Controller
 
     /*
     |--------------------------------------------------------------------------
-    | Riwayat konsultasi adopter
+    | Riwayat seluruh layanan adopter
     |--------------------------------------------------------------------------
     */
 
@@ -257,13 +266,31 @@ class ConsultationRequestController extends Controller
     {
         abort_unless(Auth::user()->role === 'adopter', 403);
 
+        // Riwayat konsultasi, vaksinasi, dan pemeriksaan dokter
         $consultations = Auth::user()
             ->consultationRequests()
-            ->with(['pet.category', 'externalPet', 'doctor'])
+            ->with([
+                'pet.category',
+                'externalPet',
+                'doctor'
+            ])
             ->latest()
             ->get();
 
-        return view('consultations.my', compact('consultations'));
+        // Riwayat booking Grooming dari shelter
+        $groomingRequests = GroomingRequest::with([
+            'pet',
+            'shelter',
+            'payments'
+        ])
+            ->where('user_id', Auth::id())
+            ->latest()
+            ->get();
+
+        return view('services.history', compact(
+            'consultations',
+            'groomingRequests'
+        ));
     }
 
     /*
@@ -290,14 +317,20 @@ class ConsultationRequestController extends Controller
             'approved' => ['completed'],
         ];
 
-        if (!in_array($validated['decision'], $allowed[$consultation->status] ?? [], true)) {
+        if (!in_array(
+            $validated['decision'],
+            $allowed[$consultation->status] ?? [],
+            true
+        )) {
             return back()->with(
                 'error',
                 'Status konsultasi ini tidak dapat diubah ke pilihan tersebut.'
             );
         }
 
-        $consultation->update(['status' => $validated['decision']]);
+        $consultation->update([
+            'status' => $validated['decision']
+        ]);
 
         return back()->with('success', 'Status konsultasi berhasil diperbarui.');
     }
@@ -323,7 +356,9 @@ class ConsultationRequestController extends Controller
             );
         }
 
-        $consultation->update(['status' => 'cancelled']);
+        $consultation->update([
+            'status' => 'cancelled'
+        ]);
 
         return back()->with('success', 'Konsultasi berhasil dibatalkan.');
     }
@@ -346,13 +381,12 @@ class ConsultationRequestController extends Controller
         });
     }
 
-    // Membuat daftar jam kosong dari jadwal praktik dokter pada tanggal tertentu
+    // Membuat daftar jam kosong dari jadwal praktik dokter
     private function availableSlots(
         int $doctorId,
         string $date,
         string $serviceType
-    ): array
-    {
+    ): array {
         $dayOfWeek = Carbon::parse($date)->dayOfWeek;
 
         $availabilities = DoctorAvailability::where('doctor_id', $doctorId)
@@ -366,15 +400,21 @@ class ConsultationRequestController extends Controller
             ->whereDate('consultation_date', $date)
             ->whereIn('status', ['pending', 'approved'])
             ->pluck('consultation_time')
-            ->map(fn($time) => substr((string) $time, 0, 5))
+            ->map(fn ($time) => substr((string) $time, 0, 5))
             ->all();
 
         $now = now();
         $slots = [];
 
         foreach ($availabilities as $availability) {
-            $cursor = Carbon::parse($date . ' ' . $availability->start_time);
-            $end = Carbon::parse($date . ' ' . $availability->end_time);
+            $cursor = Carbon::parse(
+                $date . ' ' . $availability->start_time
+            );
+
+            $end = Carbon::parse(
+                $date . ' ' . $availability->end_time
+            );
+
             $duration = max((int) $availability->slot_duration, 1);
 
             while ($cursor->copy()->addMinutes($duration)->lte($end)) {

@@ -31,4 +31,9 @@ class Shelter extends Model
     {
         return $this->hasMany(GroomingRequest::class);
     }
+
+    public function groomingServices()
+    {
+        return $this->hasMany(GroomingService::class);
+    }
 }

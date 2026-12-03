@@ -75,6 +75,17 @@
             @endif
         </div>
 
+        {{-- Google reCAPTCHA --}}
+        <div class="flex flex-col items-center gap-2">
+            <div
+                class="g-recaptcha"
+                data-sitekey="{{ config('services.recaptcha.site_key') }}">
+            </div>
+
+            <x-input-error :messages="$errors->get('g-recaptcha-response')" />
+            <x-input-error :messages="$errors->get('captcha')" />
+        </div>
+
         <button
             type="submit"
             class="flex w-full items-center justify-center rounded-xl bg-[#2F5D3A] px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#2F5D3A]/15 transition duration-200 hover:-translate-y-0.5 hover:bg-[#1F4128] focus:outline-none focus:ring-2 focus:ring-[#2F5D3A] focus:ring-offset-2"
@@ -97,5 +108,7 @@
             </p>
         </div>
     @endif
+
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 
 </x-guest-layout>

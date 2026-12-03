@@ -3,16 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Models\GroomingRequest;
-use App\Models\Payment;
+use App\Models\GroomingService;
 use App\Models\Pet;
 use App\Models\Shelter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Js;
 
 class GroomingRequestController extends Controller
 {
-    // Form booking untuk adopter
+    // Form booking Grooming untuk Adopter
     public function create()
     {
         abort_unless(Auth::user()->role === 'adopter', 403);
@@ -21,14 +22,37 @@ class GroomingRequestController extends Controller
             ->orderBy('name')
             ->get();
 
-        $shelters = Shelter::with('user')
+        $shelters = Shelter::with([
+            'groomingServices' => function ($query) {
+                $query->where('is_active', true)
+                    ->orderBy('name');
+            }
+        ])
             ->orderBy('name')
             ->get();
 
-        return view('grooming.create', compact('pets', 'shelters'));
+        $groomingShelterData = $shelters->map(function ($shelter) {
+            return [
+                'id' => $shelter->id,
+                'services' => $shelter->groomingServices->map(function ($service) {
+                    return [
+                        'id' => $service->id,
+                        'name' => $service->name,
+                        'description' => $service->description,
+                        'price' => $service->price,
+                    ];
+                })->values(),
+            ];
+        })->values();
+
+        return view('grooming.create', compact(
+            'pets',
+            'shelters',
+            'groomingShelterData'
+        ));
     }
 
-    // Simpan booking dari adopter
+    // Simpan booking Grooming
     public function store(Request $request)
     {
         abort_unless(Auth::user()->role === 'adopter', 403);
@@ -36,7 +60,7 @@ class GroomingRequestController extends Controller
         $validated = $request->validate([
             'pet_id' => ['required', 'exists:pets,id'],
             'shelter_id' => ['required', 'exists:shelters,id'],
-            'service_name' => ['required', 'string', 'max:150'],
+            'grooming_service_id' => ['required', 'exists:grooming_services,id'],
             'description' => ['nullable', 'string', 'max:2000'],
             'booking_date' => ['required', 'date', 'after_or_equal:today'],
             'booking_time' => ['required', 'date_format:H:i'],
@@ -46,36 +70,37 @@ class GroomingRequestController extends Controller
             ->where('owner_id', Auth::id())
             ->firstOrFail();
 
+        $service = GroomingService::where('id', $validated['grooming_service_id'])
+            ->where('shelter_id', $validated['shelter_id'])
+            ->where('is_active', true)
+            ->firstOrFail();
+
         GroomingRequest::create([
             'user_id' => Auth::id(),
             'shelter_id' => $validated['shelter_id'],
             'pet_id' => $pet->id,
-            'service_name' => $validated['service_name'],
-            'description' => $validated['description'] ?? null,
+            'service_name' => $service->name,
+            'description' => $validated['description'] ?? $service->description,
             'booking_date' => $validated['booking_date'],
             'booking_time' => $validated['booking_time'],
-            'status' => 'pending',
+            'amount' => $service->price,
+            'status' => 'priced',
         ]);
 
         return redirect()
-            ->route('grooming.my')
-            ->with('success', 'Booking Grooming berhasil dikirim.');
+            ->route('consultations.my')
+            ->with('success', 'Booking Grooming berhasil dikirim. Silakan konfirmasi harga untuk melanjutkan pembayaran.');
     }
 
-    // Riwayat booking adopter
+    // Riwayat Grooming Adopter
     public function myRequests()
     {
         abort_unless(Auth::user()->role === 'adopter', 403);
 
-        $requests = GroomingRequest::with(['pet', 'shelter'])
-            ->where('user_id', Auth::id())
-            ->latest()
-            ->paginate(10);
-
-        return view('grooming.my', compact('requests'));
+        return redirect()->route('consultations.my');
     }
 
-    // Daftar booking untuk shelter
+    // Daftar booking Grooming Shelter
     public function index()
     {
         abort_unless(Auth::user()->role === 'shelter', 403);
@@ -83,7 +108,11 @@ class GroomingRequestController extends Controller
         $shelter = Shelter::where('user_id', Auth::id())
             ->firstOrFail();
 
-        $requests = GroomingRequest::with(['pet', 'user', 'payments'])
+        $requests = GroomingRequest::with([
+            'pet',
+            'user',
+            'payments'
+        ])
             ->where('shelter_id', $shelter->id)
             ->latest()
             ->paginate(10);
@@ -91,7 +120,7 @@ class GroomingRequestController extends Controller
         return view('grooming.index', compact('requests'));
     }
 
-    // Shelter menentukan harga Grooming
+    // Mengubah harga booking (fitur lama)
     public function setPrice(Request $request, GroomingRequest $grooming)
     {
         abort_unless(Auth::user()->role === 'shelter', 403);
@@ -100,7 +129,15 @@ class GroomingRequestController extends Controller
             ->firstOrFail();
 
         abort_unless($grooming->shelter_id === $shelter->id, 403);
-        abort_unless($grooming->status === 'pending', 403);
+
+        abort_unless(
+            in_array($grooming->status, ['pending', 'priced'], true)
+                && !$grooming->payments()
+                    ->whereIn('status', ['pending', 'verified'])
+                    ->exists(),
+            403,
+            'Harga tidak dapat diubah setelah pembayaran dibuat.'
+        );
 
         $validated = $request->validate([
             'amount' => ['required', 'integer', 'min:1', 'max:100000000'],
@@ -113,20 +150,18 @@ class GroomingRequestController extends Controller
             'status' => 'priced',
         ]);
 
-        return back()->with('success', 'Harga Grooming berhasil ditentukan.');
+        return back()->with(
+            'success',
+            'Tarif Grooming berhasil diperbarui.'
+        );
     }
 
-    // Adopter menyetujui harga dan membuat tagihan pembayaran
+    // Adopter menyetujui harga dan membuat tagihan
     public function acceptPrice(GroomingRequest $grooming)
     {
         abort_unless(
             Auth::user()->role === 'adopter'
                 && $grooming->user_id === Auth::id(),
-            403
-        );
-
-        abort_unless(
-            $grooming->status === 'priced' && $grooming->amount > 0,
             403
         );
 
@@ -150,7 +185,9 @@ class GroomingRequestController extends Controller
                 return $existingPayment;
             }
 
-            $locked->update(['status' => 'approved']);
+            $locked->update([
+                'status' => 'approved',
+            ]);
 
             return $locked->payments()->create([
                 'user_id' => Auth::id(),
@@ -166,7 +203,7 @@ class GroomingRequestController extends Controller
             ->with('success', 'Tagihan Grooming berhasil dibuat.');
     }
 
-    // Shelter memperbarui status layanan
+    // Shelter memperbarui status Grooming
     public function updateStatus(Request $request, GroomingRequest $grooming)
     {
         abort_unless(Auth::user()->role === 'shelter', 403);
@@ -183,7 +220,9 @@ class GroomingRequestController extends Controller
         if ($validated['status'] === 'completed') {
             abort_unless(
                 $grooming->status === 'approved'
-                    && $grooming->payments()->where('status', 'verified')->exists(),
+                    && $grooming->payments()
+                        ->where('status', 'verified')
+                        ->exists(),
                 422,
                 'Layanan hanya dapat diselesaikan setelah pembayaran diverifikasi.'
             );
@@ -196,8 +235,13 @@ class GroomingRequestController extends Controller
             );
         }
 
-        $grooming->update(['status' => $validated['status']]);
+        $grooming->update([
+            'status' => $validated['status'],
+        ]);
 
-        return back()->with('success', 'Status Grooming berhasil diperbarui.');
+        return back()->with(
+            'success',
+            'Status Grooming berhasil diperbarui.'
+        );
     }
 }

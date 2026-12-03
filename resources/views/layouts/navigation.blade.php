@@ -11,12 +11,15 @@
             ['Pengajuan Adopsi', 'shelter.adoptions.index', ['shelter.adoptions.*']],
             ['Konsultasi', 'consultations.index', ['consultations.*']],
             ['Kelola Pembayaran', 'admin.payments.index', ['admin.payments.*']],
+             ['Rekap Penghasilan', 'admin.reports.income', ['admin.reports.*']],
         ],
         'shelter' => [
             ['Dashboard', 'dashboard', ['dashboard']],
             ['Kelola Hewan', 'management.pets.index', ['management.pets.*']],
-            ['Pengajuan Adopsi', 'shelter.adoptions.index', ['shelter.adoptions.*']],
+            ['Kelola Layanan Grooming', 'shelter.grooming-services.index', ['shelter.grooming-services.*']],
+            ['kelola Pengajuan Adopsi', 'shelter.adoptions.index', ['shelter.adoptions.*']],
             ['Kelola Pembayaran', 'shelter.payments.index', ['shelter.payments.*']],
+            ['Rekap Penghasilan', 'shelter.reports.income', ['shelter.reports.*']],
         ],
         'doctor' => [
             ['Dashboard', 'dashboard', ['dashboard']],
@@ -26,9 +29,10 @@
         default => [
             ['Dashboard', 'dashboard', ['dashboard']],
             ['Adopsi Hewan', 'pets.index', ['pets.*']],
+            ['Layanan', 'services', ['services']],
             ['Konsultasi Dokter', 'consultations.create', ['consultations.create']],
             ['Riwayat Pengajuan Adopsi', 'adoptions.index', ['adoptions.*']],
-            ['Riwayat Konsultasi', 'consultations.my', ['consultations.my']],
+            ['Riwayat Layanan', 'consultations.my', ['consultations.my', 'grooming.my']],
         ],
     };
 @endphp

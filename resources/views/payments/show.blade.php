@@ -180,7 +180,10 @@
                 </div>
             @endif
 
-            @if (in_array($payment->status, ['pending', 'rejected']))
+            @if (
+                auth()->user()->role === 'adopter' &&
+                in_array($payment->status, ['pending', 'rejected'])
+            )
                 <div class="border-t border-[#E9E0D0] pt-5">
                     <h3 class="font-bold text-[#2F5D3A] mb-2">
                         {{ $payment->status === 'rejected'

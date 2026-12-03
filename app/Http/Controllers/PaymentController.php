@@ -76,7 +76,12 @@ class PaymentController extends Controller
     // Upload atau unggah ulang bukti transfer
     public function uploadProof(Request $request, Payment $payment)
     {
-        abort_unless(Auth::id() === $payment->user_id, 403);
+        abort_unless(
+            Auth::check() &&
+            Auth::user()->role === 'adopter' &&
+            (int) Auth::id() === (int) $payment->user_id,
+            403
+        );
 
         abort_unless(
             in_array($payment->status, ['pending', 'rejected']),

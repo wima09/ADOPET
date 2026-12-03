@@ -30,10 +30,47 @@ class RegisteredUserController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        $allowedDomains = [
+            'gmail.com',
+            'yahoo.com',
+            'yahoo.co.id',
+            'outlook.com',
+            'hotmail.com',
+            'live.com',
+            'icloud.com',
+            'me.com',
+            'proton.me',
+            'protonmail.com',
+        ];
+
         $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'name' => ['required', 'string', 'max:255','not_regex:/^\s*$/',],
+
+            'email' => [
+                'required',
+                'string',
+                'lowercase',
+                'email:rfc,dns',
+                'max:255',
+                'unique:' . User::class,
+
+                function ($attribute, $value, $fail) use ($allowedDomains) {
+                    $domain = strtolower(substr(strrchr($value, '@'), 1));
+
+                    if (!in_array($domain, $allowedDomains, true)) {
+                        $fail('');
+                    }
+                },
+            ],
+
+            'password' => [
+                'required',
+                'confirmed',
+                Rules\Password::defaults(),
+            ],
+        ], [
+            'email.email' => 'Format email tidak valid.',
+            'email.unique' => 'Email tersebut sudah terdaftar.',
         ]);
 
         $user = User::create([
