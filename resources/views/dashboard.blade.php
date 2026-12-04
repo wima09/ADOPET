@@ -266,8 +266,12 @@
                     @forelse($featuredPets as $pet)
                         <div class="bg-white rounded-2xl overflow-hidden border border-cream-dark shadow-sm hover:-translate-y-0.5 transition flex flex-col">
                             <div class="relative h-36 bg-cream-light">
-                                @if(!empty($pet->photo))
-                                    <img src="{{ asset('storage/' . $pet->photo) }}" alt="{{ $pet->name }}" class="w-full h-full object-cover">
+                                @if(!empty($pet->image))
+                                    <img
+                                        src="{{ filter_var($pet->image, FILTER_VALIDATE_URL) ? $pet->image : asset('storage/' . $pet->image) }}"
+                                        alt="{{ $pet->name }}"
+                                        class="w-full h-full object-cover"
+                                    >
                                 @else
                                     <div class="w-full h-full flex items-center justify-center text-4xl">🐾</div>
                                 @endif
