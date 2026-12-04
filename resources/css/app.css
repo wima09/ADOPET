@@ -2,6 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
+
 @layer base {
     html {
         font-family: 'Nunito', ui-sans-serif, system-ui, sans-serif;
@@ -11,3 +12,139 @@
         font-family: 'Fredoka', 'Nunito', ui-sans-serif, sans-serif;
     }
 }
+
+.section { padding: 2.5rem 0; }
+.container { max-width: 80rem; margin: 0 auto; padding: 0 1.5rem; }
+
+.management-header {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap;
+}
+.management-header h1 { font-size: 1.75rem; font-weight: 800; margin: .25rem 0; }
+.management-header p { color: #64748b; }
+.eyebrow { font-size: .75rem; font-weight: 700; letter-spacing: .1em; color: #0d9488; }
+
+.btn-primary {
+    background: #0d9488; color: #fff; padding: .6rem 1.2rem;
+    border-radius: 9999px; font-weight: 700; border: 0; cursor: pointer;
+}
+.btn-primary:hover { background: #0f766e; }
+.btn-outline {
+    border: 1px solid #0d9488; color: #0d9488; padding: .6rem 1.2rem;
+    border-radius: 9999px; font-weight: 700;
+}
+
+.notice-box {
+    background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46;
+    padding: .75rem 1rem; border-radius: .75rem; margin-bottom: 1rem;
+}
+
+.management-search { display: flex; gap: .5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.management-search input, .management-search select {
+    padding: .6rem 1rem; border: 1px solid #cbd5e1; border-radius: .75rem; background: #fff;
+}
+.management-search input { flex: 1; min-width: 14rem; }
+
+.management-table-wrapper {
+    background: #fff; border-radius: 1rem; overflow-x: auto;
+    box-shadow: 0 1px 3px rgba(0,0,0,.1);
+}
+.management-table { width: 100%; border-collapse: collapse; }
+.management-table th {
+    text-align: left; padding: .9rem 1rem; font-size: .8rem;
+    text-transform: uppercase; color: #64748b; background: #f8fafc;
+}
+.management-table td { padding: .9rem 1rem; border-top: 1px solid #e2e8f0; vertical-align: middle; }
+.table-empty { text-align: center; color: #64748b; padding: 2rem; }
+
+.table-pet { display: flex; align-items: center; gap: .75rem; }
+.table-pet img, .table-pet-placeholder {
+    width: 3.5rem; height: 3.5rem; border-radius: .75rem; object-fit: cover; flex-shrink: 0;
+}
+.table-pet-placeholder {
+    background: #f1f5f9; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
+}
+.table-pet small { display: block; color: #64748b; }
+
+.status-badge { padding: .25rem .75rem; border-radius: 9999px; font-size: .8rem; font-weight: 700; }
+.status-tersedia { background: #d1fae5; color: #065f46; }
+.status-proses_adopsi { background: #fef3c7; color: #92400e; }
+.status-diadopsi { background: #e2e8f0; color: #334155; }
+
+.table-actions { display: flex; gap: .5rem; align-items: center; }
+.btn-small-edit, .btn-small-delete {
+    padding: .35rem .8rem; border-radius: .5rem; font-size: .85rem;
+    font-weight: 700; border: 0; cursor: pointer;
+}
+.btn-small-edit { background: #e0f2fe; color: #0369a1; }
+.btn-small-delete { background: #fee2e2; color: #b91c1c; }
+
+.pagination { margin-top: 1.5rem; }
+
+
+/* ===== Header halaman form/detail ===== */
+.form-page-header { margin-bottom: 1.5rem; }
+.form-page-header h1 { font-size: 1.75rem; font-weight: 800; margin: .25rem 0; }
+.form-page-header p { color: #64748b; }
+.back-link {
+    display: inline-block; margin-bottom: .75rem;
+    color: #0d9488; font-weight: 700; text-decoration: none;
+}
+.back-link:hover { text-decoration: underline; }
+
+/* ===== Kartu utama ===== */
+.pet-form-card {
+    background: #fff; border-radius: 1rem; padding: 2rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,.1); max-width: 56rem;
+}
+.pet-form-card hr { border: 0; border-top: 1px solid #e2e8f0; margin: 1.5rem 0; }
+.pet-form-card h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: 1rem; color: #0f766e; }
+
+/* ===== Detail pengajuan ===== */
+.application-detail-header {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem;
+}
+.application-detail-header h2 { font-size: 1.5rem; font-weight: 800; margin: 0; }
+.application-detail-header p { color: #64748b; margin-top: .25rem; }
+
+.application-detail-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem 2rem;
+}
+@media (max-width: 640px) { .application-detail-grid { grid-template-columns: 1fr; } }
+
+.application-detail-grid label,
+.application-detail-block label {
+    display: block; font-size: .75rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .05em; color: #64748b; margin-bottom: .25rem;
+}
+.application-detail-grid p,
+.application-detail-block p { color: #0f172a; margin: 0; }
+.application-detail-block {
+    background: #f8fafc; border-radius: .75rem; padding: .9rem 1rem; margin-bottom: .75rem;
+}
+
+/* ===== Badge status tambahan ===== */
+.status-pending  { background: #fef3c7; color: #92400e; }
+.status-approved { background: #d1fae5; color: #065f46; }
+.status-rejected { background: #fee2e2; color: #b91c1c; }
+
+/* ===== Form keputusan ===== */
+.form-group { margin-bottom: 1rem; }
+.form-group label { display: block; font-weight: 700; margin-bottom: .4rem; }
+.form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: .7rem 1rem; border: 1px solid #cbd5e1;
+    border-radius: .75rem; background: #fff; font: inherit;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    outline: 2px solid #99f6e4; border-color: #0d9488;
+}
+
+.review-actions { display: flex; gap: .75rem; flex-wrap: wrap; }
+.btn-approve, .btn-reject {
+    padding: .7rem 1.4rem; border: 0; border-radius: 9999px;
+    font-weight: 700; color: #fff; cursor: pointer;
+}
+.btn-approve { background: #0d9488; }
+.btn-approve:hover { background: #0f766e; }
+.btn-reject { background: #dc2626; }
+.btn-reject:hover { background: #b91c1c; }

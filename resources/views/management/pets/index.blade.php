@@ -25,6 +25,12 @@
             </div>
         @endif
 
+        @if(session('error'))
+            <div class="notice-box" style="background:#fef2f2;border-color:#fecaca;color:#991b1b;">
+                {{ session('error') }}
+            </div>
+        @endif
+            
         @if($errors->any())
             <div class="notice-box">
                 @foreach($errors->all() as $error)
@@ -97,11 +103,10 @@
                                         <img
                                             src="{{ filter_var($pet->image, FILTER_VALIDATE_URL) ? $pet->image : asset('storage/'.$pet->image) }}"
                                             alt="{{ $pet->name }}"
+                                            onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'table-pet-placeholder',textContent:'🐾'}))"
                                         >
                                     @else
-                                        <div class="table-pet-placeholder">
-                                            🐾
-                                        </div>
+                                        <div class="table-pet-placeholder">🐾</div>
                                     @endif
 
                                     <div>

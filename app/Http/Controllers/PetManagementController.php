@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
+
 class PetManagementController extends Controller
 {
     /**
@@ -119,8 +120,11 @@ class PetManagementController extends Controller
         }
 
         if ($request->hasFile('image')) {
-            $validated['image'] = $request->file('image')
-                ->store('pets', 'public');
+            /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
+            $disk = Storage::disk('supabase');
+
+            $path = $disk->putFile('', $request->file('image'));
+            $validated['image'] = $disk->url($path);
         }
 
         $validated['shelter_id'] = $shelter->id;
@@ -286,21 +290,19 @@ class PetManagementController extends Controller
     /**
      * Menghapus hewan.
      */
-    public function destroy(Pet $pet, Request $request)
+    public function destroy(Pet $pet)
     {
-        $this->authorizePet($pet, $request);
+        if ($pet->adoptionApplications()->exists()) {
+            return back()->with('error', 'Hewan ini tidak bisa dihapus karena masih memiliki pengajuan adopsi.');
+        }
 
-        if (
-            $pet->image &&
-            !filter_var($pet->image, FILTER_VALIDATE_URL)
-        ) {
+        if ($pet->image && !filter_var($pet->image, FILTER_VALIDATE_URL)) {
             Storage::disk('public')->delete($pet->image);
         }
 
         $pet->delete();
 
-        return redirect()
-            ->route('management.pets.index')
+        return redirect()->route('management.pets.index')
             ->with('success', 'Data hewan berhasil dihapus.');
     }
 

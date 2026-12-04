@@ -40,10 +40,7 @@ class Pet extends Model
 
     public function adoptionApplications()
     {
-        return $this->hasMany(
-            \App\Models\AdoptionApplication::class,
-            'pet_id'
-        );
+        return $this->hasMany(AdoptionApplication::class);
     }
 
 

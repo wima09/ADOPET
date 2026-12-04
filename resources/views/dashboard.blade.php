@@ -1,4 +1,66 @@
 <x-app-layout>
+    <style>
+        /* Animasi Blob Coral di Belakang */
+        @keyframes adp-blob-morph {
+            0%, 100% {
+                border-radius: 42% 58% 70% 30% / 45% 45% 55% 55%;
+                transform: rotate(6deg) scale(1);
+            }
+            50% {
+                border-radius: 56% 44% 38% 62% / 55% 38% 62% 45%;
+                transform: rotate(10deg) scale(1.03);
+            }
+        }
+
+        /* Foto Anjing bergerak naik-turun keluar dari frame secara dinamis */
+        @keyframes adp-real-dog-float {
+            0%, 100% {
+                transform: translateY(0px) rotate(-3deg) scale(1);
+            }
+            50% {
+                transform: translateY(-12px) rotate(1deg) scale(1.05);
+            }
+        }
+
+        /* Foto Kucing bergerak mengambang pelan */
+        @keyframes adp-real-cat-float {
+            0%, 100% {
+                transform: translateY(0px) rotate(4deg) scale(1);
+            }
+            50% {
+                transform: translateY(-15px) rotate(-1deg) scale(1.04);
+            }
+        }
+
+        /* Animasi Kaki Paw Kecil di Pojok */
+        @keyframes adp-paw-bounce {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-6px) rotate(12deg); }
+        }
+
+        .adp-blob {
+            animation: adp-blob-morph 7s ease-in-out infinite;
+        }
+
+        .adp-real-dog {
+            animation: adp-real-dog-float 4s ease-in-out infinite;
+        }
+
+        .adp-real-cat {
+            animation: adp-real-cat-float 4.8s ease-in-out 0.5s infinite;
+        }
+
+        .adp-paw-badge {
+            animation: adp-paw-bounce 3.5s ease-in-out infinite;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .adp-blob, .adp-real-dog, .adp-real-cat, .adp-paw-badge {
+                animation: none !important;
+            }
+        }
+    </style>
+
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
 
         <!-- 1. HERO BANNER -->
@@ -33,16 +95,29 @@
                     </div>
                 </div>
 
-                <!-- Ilustrasi Kanan -->
+                <!-- Ilustrasi Kanan (Foto Asli Anjing & Kucing Beranimasi) -->
                 <div class="lg:col-span-5 flex justify-center">
-                    <div class="relative w-72 h-60 flex items-center justify-center">
-                        <div class="absolute inset-2 bg-coral rounded-[42%_58%_70%_30%/45%_45%_55%_55%] rotate-6 shadow-md"></div>
-                        <div class="absolute -top-2 right-6 w-11 h-11 rounded-full bg-yellow text-teal-dark flex items-center justify-center text-xl font-bold shadow">
-                            🐾
-                        </div>
-                        <div class="relative z-10 flex items-center gap-3 text-6xl drop-shadow">
-                            <span>🐕</span>
-                            <span>🐈</span>
+                    <div class="relative w-80 h-64 flex items-center justify-center">
+                        <!-- Blob Background Merah Coral -->
+                        <div class="adp-blob absolute inset-2 bg-coral shadow-xl"></div>
+
+                        <!-- Kontainer Foto Hewan -->
+                        <div class="relative z-20 flex items-center justify-center w-full h-full space-x-[-20px] px-2">
+                            
+                            <!-- Foto Asli Anjing (Menyembul dari Kiri) -->
+                            <div class="adp-real-dog relative w-36 h-36 sm:w-40 sm:h-40 rounded-full border-4 border-white/80 shadow-2xl overflow-hidden bg-amber-50">
+                                <img src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=500&q=80" 
+                                     alt="Anjing Adopet" 
+                                     class="w-full h-full object-cover object-center transform hover:scale-110 transition duration-300">
+                            </div>
+
+                            <!-- Foto Asli Kucing (Menyembul dari Kanan) -->
+                            <div class="adp-real-cat relative w-36 h-36 sm:w-40 sm:h-40 rounded-full border-4 border-white/80 shadow-2xl overflow-hidden bg-slate-100 z-10">
+                                <img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=500&q=80" 
+                                     alt="Kucing Adopet" 
+                                     class="w-full h-full object-cover object-center transform hover:scale-110 transition duration-300">
+                            </div>
+
                         </div>
                     </div>
                 </div>

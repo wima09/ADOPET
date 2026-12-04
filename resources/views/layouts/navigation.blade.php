@@ -38,15 +38,15 @@
                            class="px-4 py-2 rounded-full text-sm font-bold transition-all duration-200 flex items-center gap-1.5 {{ request()->routeIs('management.pets.*') ? 'bg-teal text-white shadow-sm' : 'text-slate-700 hover:bg-teal-light hover:text-teal-dark' }}">
                             <span>🐾</span> Data Hewan
                         </a>
-                        <a href="{{ route('pet-categories.index') }}"
-                           class="px-4 py-2 rounded-full text-sm font-bold transition-all duration-200 flex items-center gap-1.5 {{ request()->routeIs('pet-categories.*') ? 'bg-teal text-white shadow-sm' : 'text-slate-700 hover:bg-teal-light hover:text-teal-dark' }}">
+                        <a href="{{ route('management.categories.index') }}"
+                           class="px-4 py-2 rounded-full text-sm font-bold transition-all duration-200 flex items-center gap-1.5 {{ request()->routeIs('management.categories.*') ? 'bg-teal text-white shadow-sm' : 'text-slate-700 hover:bg-teal-light hover:text-teal-dark' }}">
                             <span>📂</span> Kategori
                         </a>
                         <a href="{{ route('shelter.adoptions.index') }}"
                            class="px-4 py-2 rounded-full text-sm font-bold transition-all duration-200 flex items-center gap-1.5 {{ request()->routeIs('shelter.adoptions.*') ? 'bg-teal text-white shadow-sm' : 'text-slate-700 hover:bg-teal-light hover:text-teal-dark' }}">
                             <span>📋</span> Pengajuan Adopsi
                         </a>
-                        <a href="{{ route('grooming-services.index') }}"
+                        <a href="{{ route('admin.grooming-services.index') }}"
                            class="px-4 py-2 rounded-full text-sm font-bold transition-all duration-200 flex items-center gap-1.5 {{ request()->routeIs('grooming-services.*') ? 'bg-teal text-white shadow-sm' : 'text-slate-700 hover:bg-teal-light hover:text-teal-dark' }}">
                             <span>✂️</span> Layanan
                         </a>
@@ -148,10 +148,10 @@
                     <x-slot name="trigger">
                         <button class="inline-flex items-center gap-3 px-3.5 py-2 rounded-full bg-white border border-cream-dark hover:border-coral transition duration-150">
                             <div class="w-8 h-8 rounded-full bg-teal text-white flex items-center justify-center font-bold text-sm">
-                                {{ substr(Auth::user()->name, 0, 1) }}
+                                {{ substr(Auth::user()?->name, 0, 1) }}
                             </div>
                             <div class="text-left">
-                                <div class="text-sm font-extrabold text-slate-800 leading-tight">{{ Auth::user()->name }}</div>
+                                <div class="text-sm font-extrabold text-slate-800 leading-tight">{{ Auth::user()?->name }}</div>
                                 <div class="text-[11px] font-bold text-coral leading-tight">{{ $roleLabel }}</div>
                             </div>
                             <svg class="fill-current h-4 w-4 text-slate-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
