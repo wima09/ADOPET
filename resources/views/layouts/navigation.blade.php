@@ -1,182 +1,179 @@
-
 @php
-    $role = Auth::user()->role;
-
-    // Format: [label, nama route, pola route yang dianggap aktif]
-    $menus = match ($role) {
-        'admin' => [
-            ['Dashboard', 'dashboard', ['dashboard']],
-            ['Kelola Hewan', 'management.pets.index', ['management.pets.*']],
-            ['Kategori', 'management.categories.index', ['management.categories.*']],
-            ['Pengajuan Adopsi', 'shelter.adoptions.index', ['shelter.adoptions.*']],
-            ['lihat Konsultasi', 'consultations.index', ['consultations.*']],
-            ['Kelola Pembayaran', 'admin.payments.index', ['admin.payments.*']],
-            ['Pengaturan Pembayaran', 'admin.payment-settings.index', ['admin.payment-settings.*']],
-            ['Kelola Grooming', 'admin.grooming-services.index', ['admin.grooming-services.*']],
-            ['Booking Grooming', 'admin.grooming.index', ['admin.grooming.*']],
-            ['Rekap Penghasilan', 'admin.reports.income', ['admin.reports.*']],
-            
-        ],
-        'shelter' => [
-            ['Dashboard', 'dashboard', ['dashboard']],
-            ['Kelola Hewan', 'management.pets.index', ['management.pets.*']],
-            ['Kelola Layanan Grooming', 'shelter.grooming-services.index', ['shelter.grooming-services.*']],
-            ['kelola Booking Grooming', 'shelter.grooming.index', ['shelter.grooming.index']],
-            ['kelola Pengajuan Adopsi', 'shelter.adoptions.index', ['shelter.adoptions.*']],
-            ['Kelola Pembayaran', 'shelter.payments.index', ['shelter.payments.*']],
-            ['Rekap Penghasilan', 'shelter.reports.income', ['shelter.reports.*']],
-        ],
-        'doctor' => [
-            ['Dashboard', 'dashboard', ['dashboard']],
-            ['Jadwal Praktik', 'doctor.availabilities.index', ['doctor.availabilities.*']],
-            ['Konsultasi Masuk', 'consultations.index', ['consultations.*']],
-        ],
-        default => [
-            ['Dashboard', 'dashboard', ['dashboard']],
-            ['Adopsi Hewan', 'pets.index', ['pets.*']],
-            ['Layanan', 'services', ['services']],
-            ['Konsultasi Dokter', 'consultations.create', ['consultations.create']],
-            ['Riwayat Pengajuan Adopsi', 'adoptions.index', ['adoptions.*']],
-            ['Riwayat Layanan', 'consultations.my', ['consultations.my', 'grooming.my']],
-            ['Riwayat Pembayaran', 'payments.history', ['payments.history']],
-        ],
+    $role = Auth::user()->role ?? 'adopter';
+    $roleLabel = match ($role) {
+        'admin' => 'Administrator',
+        'shelter' => 'Petugas Shelter',
+        'doctor' => 'Dokter Hewan',
+        default => 'Akun ADOPET',
     };
 @endphp
 
-<nav x-data="{ open: false }" class="bg-white border-b border-[#E9EDE7] shadow-sm relative z-50">
+<nav x-data="{ open: false }" class="bg-cream-light/95 backdrop-blur-md border-b border-cream-dark sticky top-0 z-50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-20">
-
-            {{-- Logo --}}
-            <div class="flex items-center">
-                <a href="{{ route('dashboard') }}" class="flex items-center gap-3 group">
-                    <div class="w-11 h-11 rounded-2xl bg-[#2F5D3A] flex items-center justify-center text-2xl shadow-sm group-hover:bg-[#1F4128] transition">
-                        🐾
-                    </div>
-
-                    <div class="leading-tight">
-                        <span class="block text-xl font-extrabold tracking-wide text-[#2F5D3A]">
+            <div class="flex items-center gap-6">
+                <!-- Logo -->
+                <div class="shrink-0 flex items-center">
+                    <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5">
+                        <img src="{{ asset('images/adopet-logo.png') }}"
+                            alt="ADOPET"
+                            class="h-11 w-auto object-contain"
+                            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <span class="hidden font-display font-bold text-2xl text-teal tracking-tight items-center gap-1.5">
                             ADOPET
                         </span>
-                        <span class="block text-[10px] font-semibold tracking-[0.2em] text-[#A67C52] uppercase">
-                            Adopt · Love · Care
-                        </span>
-                    </div>
-                </a>
+                    </a>
+                </div>
 
-                {{-- Desktop Navigation --}}
-                <div class="hidden sm:flex items-center gap-1 sm:ms-10">
-                    @foreach ($menus as [$label, $routeName, $patterns])
-                        <x-nav-link :href="route($routeName)" :active="request()->routeIs(...$patterns)"
-                            class="!border-0 !rounded-xl !px-4 !py-2.5 !text-sm !font-semibold">
-                            {{ $label }}
-                        </x-nav-link>
-                    @endforeach
+                <!-- Navigation Links Berdasarkan Role -->
+                <div class="hidden lg:flex lg:items-center lg:space-x-1.5">
+                    <!-- Dashboard (Semua Role) -->
+                    <a href="{{ route('dashboard') }}"
+                       class="px-4 py-2 rounded-full text-sm font-bold transition-all duration-200 flex items-center gap-1.5 {{ request()->routeIs('dashboard') ? 'bg-teal text-white shadow-sm' : 'text-slate-700 hover:bg-teal-light hover:text-teal-dark' }}">
+                        <span>🏠</span> Dashboard
+                    </a>
+
+                    @if($role === 'admin')
+                        <a href="{{ route('management.pets.index') }}"
+                           class="px-4 py-2 rounded-full text-sm font-bold transition-all duration-200 flex items-center gap-1.5 {{ request()->routeIs('management.pets.*') ? 'bg-teal text-white shadow-sm' : 'text-slate-700 hover:bg-teal-light hover:text-teal-dark' }}">
+                            <span>🐾</span> Data Hewan
+                        </a>
+                        <a href="{{ route('pet-categories.index') }}"
+                           class="px-4 py-2 rounded-full text-sm font-bold transition-all duration-200 flex items-center gap-1.5 {{ request()->routeIs('pet-categories.*') ? 'bg-teal text-white shadow-sm' : 'text-slate-700 hover:bg-teal-light hover:text-teal-dark' }}">
+                            <span>📂</span> Kategori
+                        </a>
+                        <a href="{{ route('shelter.adoptions.index') }}"
+                           class="px-4 py-2 rounded-full text-sm font-bold transition-all duration-200 flex items-center gap-1.5 {{ request()->routeIs('shelter.adoptions.*') ? 'bg-teal text-white shadow-sm' : 'text-slate-700 hover:bg-teal-light hover:text-teal-dark' }}">
+                            <span>📋</span> Pengajuan Adopsi
+                        </a>
+                        <a href="{{ route('grooming-services.index') }}"
+                           class="px-4 py-2 rounded-full text-sm font-bold transition-all duration-200 flex items-center gap-1.5 {{ request()->routeIs('grooming-services.*') ? 'bg-teal text-white shadow-sm' : 'text-slate-700 hover:bg-teal-light hover:text-teal-dark' }}">
+                            <span>✂️</span> Layanan
+                        </a>
+                        <!-- Dropdown Keuangan & Pengaturan Admin -->
+                        <div class="relative" x-data="{ adminMore: false }">
+                            <button @click="adminMore = !adminMore" @click.away="adminMore = false"
+                                    class="px-4 py-2 rounded-full text-sm font-bold text-slate-700 hover:bg-teal-light hover:text-teal-dark transition-all duration-200 flex items-center gap-1">
+                                <span>⚙️</span> Lainnya
+                                <svg class="w-4 h-4 transition-transform" :class="{'rotate-180': adminMore}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                            </button>
+                            <div x-show="adminMore" x-transition class="absolute left-0 mt-2 w-52 rounded-2xl shadow-lg bg-white border border-cream-dark py-2 z-50" style="display: none;">
+                                @if(Route::has('income-reports.index'))
+                                    <a href="{{ route('income-reports.index') }}" class="block px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-cream hover:text-teal">Laporan Pendapatan</a>
+                                @endif
+                                @if(Route::has('admin.payment-settings.index'))
+                                    <a href="{{ route('admin.payment-settings.index') }}" class="block px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-cream hover:text-teal">Pengaturan Pembayaran</a>
+                                @endif
+                            </div>
+                        </div>
+
+                    @elseif($role === 'shelter')
+                        <a href="{{ route('management.pets.index') }}"
+                           class="px-4 py-2 rounded-full text-sm font-bold transition-all duration-200 flex items-center gap-1.5 {{ request()->routeIs('management.pets.*') ? 'bg-teal text-white shadow-sm' : 'text-slate-700 hover:bg-teal-light hover:text-teal-dark' }}">
+                            <span>🐾</span> Hewan Shelter
+                        </a>
+                        <a href="{{ route('shelter.adoptions.index') }}"
+                           class="px-4 py-2 rounded-full text-sm font-bold transition-all duration-200 flex items-center gap-1.5 {{ request()->routeIs('shelter.adoptions.*') ? 'bg-teal text-white shadow-sm' : 'text-slate-700 hover:bg-teal-light hover:text-teal-dark' }}">
+                            <span>📋</span> Pengajuan Masuk
+                        </a>
+                        @if(Route::has('grooming-requests.index'))
+                            <a href="{{ route('grooming-requests.index') }}"
+                               class="px-4 py-2 rounded-full text-sm font-bold transition-all duration-200 flex items-center gap-1.5 {{ request()->routeIs('grooming-requests.*') ? 'bg-teal text-white shadow-sm' : 'text-slate-700 hover:bg-teal-light hover:text-teal-dark' }}">
+                                <span>✂️</span> Permintaan Grooming
+                            </a>
+                        @endif
+
+                    @elseif($role === 'doctor')
+                        <a href="{{ route('doctor.availabilities.index') }}"
+                           class="px-4 py-2 rounded-full text-sm font-bold transition-all duration-200 flex items-center gap-1.5 {{ request()->routeIs('doctor.availabilities.*') ? 'bg-teal text-white shadow-sm' : 'text-slate-700 hover:bg-teal-light hover:text-teal-dark' }}">
+                            <span>🗓️</span> Jadwal Praktik
+                        </a>
+                        @if(Route::has('doctor.consultations.index'))
+                            <a href="{{ route('doctor.consultations.index') }}"
+                               class="px-4 py-2 rounded-full text-sm font-bold transition-all duration-200 flex items-center gap-1.5 {{ request()->routeIs('doctor.consultations.*') ? 'bg-teal text-white shadow-sm' : 'text-slate-700 hover:bg-teal-light hover:text-teal-dark' }}">
+                                <span>🩺</span> Permintaan Konsultasi
+                            </a>
+                        @endif
+
+                    @else
+                        <!-- Role: Adopter -->
+                        <a href="{{ route('pets.index') }}"
+                           class="px-4 py-2 rounded-full text-sm font-bold transition-all duration-200 flex items-center gap-1.5 {{ request()->routeIs('pets.*') ? 'bg-teal text-white shadow-sm' : 'text-slate-700 hover:bg-teal-light hover:text-teal-dark' }}">
+                            <span>🐕</span> Adopsi
+                        </a>
+
+                        @if(Route::has('grooming.index'))
+                            <a href="{{ route('grooming.index') }}"
+                               class="px-4 py-2 rounded-full text-sm font-bold transition-all duration-200 flex items-center gap-1.5 {{ request()->routeIs('grooming.*') ? 'bg-teal text-white shadow-sm' : 'text-slate-700 hover:bg-teal-light hover:text-teal-dark' }}">
+                                <span>✂️</span> Layanan
+                            </a>
+                        @endif
+
+                        <a href="{{ route('consultations.my') }}"
+                           class="px-4 py-2 rounded-full text-sm font-bold transition-all duration-200 flex items-center gap-1.5 {{ request()->routeIs('consultations.*') ? 'bg-teal text-white shadow-sm' : 'text-slate-700 hover:bg-teal-light hover:text-teal-dark' }}">
+                            <span>🩺</span> Konsultasi Dokter
+                        </a>
+
+                        <!-- Dropdown Riwayat -->
+                        <div class="relative" x-data="{ historyOpen: false }">
+                            <button @click="historyOpen = !historyOpen" @click.away="historyOpen = false"
+                                    class="px-4 py-2 rounded-full text-sm font-bold text-slate-700 hover:bg-teal-light hover:text-teal-dark transition-all duration-200 flex items-center gap-1">
+                                <span>📋</span> Riwayat
+                                <svg class="w-4 h-4 transition-transform" :class="{'rotate-180': historyOpen}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                                </svg>
+                            </button>
+                            <div x-show="historyOpen" x-transition
+                                 class="absolute left-0 mt-2 w-56 rounded-2xl shadow-lg bg-white border border-cream-dark py-2 z-50" style="display: none;">
+                                <a href="{{ route('adoptions.my') }}" class="block px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-cream hover:text-teal">
+                                    Riwayat Pengajuan Adopsi
+                                </a>
+                                <a href="{{ route('consultations.my') }}" class="block px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-cream hover:text-teal">
+                                    Riwayat Konsultasi
+                                </a>
+                                @if(Route::has('payments.history'))
+                                    <a href="{{ route('payments.history') }}" class="block px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-cream hover:text-teal">
+                                        Riwayat Pembayaran
+                                    </a>
+                                @endif
+                            </div>
+                        </div>
+                    @endif
                 </div>
             </div>
 
-            {{-- Desktop Profile Dropdown --}}
+            <!-- Profil Dropdown -->
             <div class="hidden sm:flex sm:items-center sm:ms-6">
-                <x-dropdown align="right" width="56">
+                <x-dropdown align="right" width="48">
                     <x-slot name="trigger">
-                        <button class="inline-flex items-center gap-3 px-3 py-2 rounded-xl border border-[#E9EDE7] bg-[#FAF5EC] hover:bg-[#EFF4ED] transition focus:outline-none">
-                            <div class="w-9 h-9 rounded-full bg-[#2F5D3A] text-white flex items-center justify-center font-bold text-sm">
-                                {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                        <button class="inline-flex items-center gap-3 px-3.5 py-2 rounded-full bg-white border border-cream-dark hover:border-coral transition duration-150">
+                            <div class="w-8 h-8 rounded-full bg-teal text-white flex items-center justify-center font-bold text-sm">
+                                {{ substr(Auth::user()->name, 0, 1) }}
                             </div>
-
                             <div class="text-left">
-                                <p class="text-sm font-bold text-[#2F5D3A]">
-                                    {{ Auth::user()->name }}
-                                </p>
-                                <p class="text-xs text-[#A67C52]">
-                                    Akun ADOPET
-                                </p>
+                                <div class="text-sm font-extrabold text-slate-800 leading-tight">{{ Auth::user()->name }}</div>
+                                <div class="text-[11px] font-bold text-coral leading-tight">{{ $roleLabel }}</div>
                             </div>
-
-                            <svg class="w-4 h-4 text-[#718075]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 9-7 7-7-7" />
+                            <svg class="fill-current h-4 w-4 text-slate-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
                             </svg>
                         </button>
                     </x-slot>
 
                     <x-slot name="content">
-                        <div class="px-4 py-3 border-b border-[#E9EDE7]">
-                            <p class="text-sm font-bold text-[#2F5D3A]">
-                                {{ Auth::user()->name }}
-                            </p>
-                            <p class="text-xs text-[#829087] mt-1">
-                                {{ Auth::user()->email }}
-                            </p>
-                        </div>
-
                         <x-dropdown-link :href="route('profile.edit')">
-                            <span class="text-[#2F5D3A]">Profil Saya</span>
+                            {{ __('Profil Saya') }}
                         </x-dropdown-link>
 
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <x-dropdown-link :href="route('logout')"
-                                onclick="event.preventDefault(); this.closest('form').submit();">
-                                <span class="text-red-600">Keluar</span>
+                                    onclick="event.preventDefault(); this.closest('form').submit();" class="text-coral-dark">
+                                {{ __('Keluar') }}
                             </x-dropdown-link>
                         </form>
                     </x-slot>
                 </x-dropdown>
-            </div>
-
-            {{-- Mobile Hamburger --}}
-            <div class="flex items-center sm:hidden">
-                <button @click="open = !open"
-                    class="inline-flex items-center justify-center w-11 h-11 rounded-xl text-[#2F5D3A] bg-[#EFF4ED] hover:bg-[#E3EDE1] transition focus:outline-none">
-                    <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
-                        <path :class="{'hidden': open, 'inline-flex': !open}" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                        <path :class="{'hidden': !open, 'inline-flex': open}" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
-            </div>
-
-        </div>
-    </div>
-
-    {{-- Mobile Navigation --}}
-    <div :class="{'block': open, 'hidden': !open}" class="hidden sm:hidden bg-white border-t border-[#E9EDE7]">
-        <div class="px-4 pt-4 pb-3 space-y-1">
-            @foreach ($menus as [$label, $routeName, $patterns])
-                <x-responsive-nav-link :href="route($routeName)" :active="request()->routeIs(...$patterns)">
-                    {{ $label }}
-                </x-responsive-nav-link>
-            @endforeach
-        </div>
-
-        {{-- Mobile Profile --}}
-        <div class="pt-4 pb-4 border-t border-[#E9EDE7] bg-[#FAF5EC]">
-            <div class="px-4 flex items-center gap-3">
-                <div class="w-11 h-11 rounded-full bg-[#2F5D3A] text-white flex items-center justify-center font-bold">
-                    {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
-                </div>
-
-                <div>
-                    <div class="font-bold text-sm text-[#2F5D3A]">
-                        {{ Auth::user()->name }}
-                    </div>
-                    <div class="font-medium text-xs text-[#829087]">
-                        {{ Auth::user()->email }}
-                    </div>
-                </div>
-            </div>
-
-            <div class="mt-4 px-2 space-y-1">
-                <x-responsive-nav-link :href="route('profile.edit')">
-                    Profil Saya
-                </x-responsive-nav-link>
-
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <x-responsive-nav-link :href="route('logout')"
-                        onclick="event.preventDefault(); this.closest('form').submit();">
-                        Keluar
-                    </x-responsive-nav-link>
-                </form>
             </div>
         </div>
     </div>

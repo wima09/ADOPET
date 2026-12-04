@@ -5,41 +5,41 @@
 
 @section('content')
 
-<div class="min-h-screen bg-[#FAF5EC] text-[#26352d]">
+<div class="min-h-screen bg-[#F8F0E0] text-[#233738]">
 
     {{-- NAVBAR --}}
-    <nav class="sticky top-0 z-50 border-b border-[#e8ece5] bg-white/95 backdrop-blur">
+    <nav class="sticky top-0 z-50 border-b border-[#F0EBE1] bg-white/95 backdrop-blur">
         <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 lg:px-8">
 
             <a href="{{ route('home') }}" class="flex items-center gap-2">
-                <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#2F5D3A] text-xl text-white">
+                <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#008088] text-xl text-white">
                     🐾
                 </div>
-                <span class="text-2xl font-extrabold tracking-tight text-[#2F5D3A]">
-                    ADO<span class="text-[#A67C52]">PET.</span>
+                <span class="text-2xl font-extrabold tracking-tight text-[#008088]">
+                    ADO<span class="text-[#C8352E]">PET.</span>
                 </span>
             </a>
 
             <div class="hidden items-center gap-8 text-sm font-semibold text-stone-600 md:flex">
-                <a href="{{ route('home') }}" class="text-[#2F5D3A]">Beranda</a>
-                <a href="{{ route('pets.index') }}" class="hover:text-[#2F5D3A]">Adopsi</a>
-                <a href="#tentang" class="hover:text-[#2F5D3A]">Tentang Kami</a>
-                <a href="#proses" class="hover:text-[#2F5D3A]">Cara Adopsi</a>
+                <a href="{{ route('home') }}" class="text-[#008088]">Beranda</a>
+                <a href="{{ route('pets.index') }}" class="hover:text-[#008088]">Adopsi</a>
+                <a href="#tentang" class="hover:text-[#008088]">Tentang Kami</a>
+                <a href="#proses" class="hover:text-[#008088]">Cara Adopsi</a>
             </div>
 
             <div class="flex items-center gap-3">
                 @auth
                     <a href="{{ route('dashboard') }}"
-                       class="rounded-xl bg-[#2F5D3A] px-5 py-3 text-sm font-bold text-white hover:bg-[#1F4128]">
+                       class="rounded-xl bg-[#008088] px-5 py-3 text-sm font-bold text-white hover:bg-[#00666D]">
                         Dashboard
                     </a>
                 @else
                     <a href="{{ route('login') }}"
-                       class="hidden rounded-xl px-4 py-3 text-sm font-bold text-[#2F5D3A] hover:bg-[#f0f3ed] sm:inline-block">
+                       class="hidden rounded-xl px-4 py-3 text-sm font-bold text-[#008088] hover:bg-[#EBF5F5] sm:inline-block">
                         Masuk
                     </a>
                     <a href="{{ route('register') }}"
-                       class="rounded-xl bg-[#2F5D3A] px-5 py-3 text-sm font-bold text-white hover:bg-[#1F4128]">
+                       class="rounded-xl bg-[#008088] px-5 py-3 text-sm font-bold text-white hover:bg-[#00666D]">
                         Daftar
                     </a>
                 @endauth
@@ -53,13 +53,13 @@
         <div class="mx-auto grid max-w-7xl items-center gap-12 px-6 py-20 lg:grid-cols-2 lg:px-8 lg:py-28">
 
             <div>
-                <span class="inline-flex items-center gap-2 rounded-full bg-[#e9f0e7] px-4 py-2 text-sm font-bold text-[#42664b]">
+                <span class="inline-flex items-center gap-2 rounded-full bg-[#E3F3F4] px-4 py-2 text-sm font-bold text-[#426566]">
                     🐾 Sahabat baru, cerita baru
                 </span>
 
-                <h1 class="mt-7 text-4xl font-extrabold leading-tight tracking-tight text-[#2F5D3A] sm:text-5xl lg:text-6xl">
+                <h1 class="mt-7 text-4xl font-extrabold leading-tight tracking-tight text-[#008088] sm:text-5xl lg:text-6xl">
                     Temukan Sahabat
-                    <span class="text-[#A67C52]">Terbaikmu</span>
+                    <span class="text-[#C8352E]">Terbaikmu</span>
                     Hari Ini.
                 </h1>
 
@@ -71,42 +71,42 @@
 
                 <div class="mt-9 flex flex-wrap gap-4">
                     <a href="{{ route('pets.index') }}"
-                       class="rounded-xl bg-[#2F5D3A] px-7 py-4 font-bold text-white shadow-lg shadow-[#2F5D3A]/20 transition hover:-translate-y-1 hover:bg-[#1F4128]">
+                       class="rounded-xl bg-[#008088] px-7 py-4 font-bold text-white shadow-lg shadow-[#008088]/20 transition hover:-translate-y-1 hover:bg-[#00666D]">
                         Temukan Hewan →
                     </a>
 
                     <a href="#tentang"
-                       class="rounded-xl border border-[#dce5da] bg-white px-7 py-4 font-bold text-[#2F5D3A] transition hover:bg-[#edf3ed]">
+                       class="rounded-xl border border-[#D9E6E6] bg-white px-7 py-4 font-bold text-[#008088] transition hover:bg-[#EBF5F5]">
                         Pelajari Lebih Lanjut
                     </a>
                 </div>
 
                 <div class="mt-12 flex flex-wrap gap-8">
                     <div>
-                        <p class="text-3xl font-extrabold text-[#2F5D3A]">
+                        <p class="text-3xl font-extrabold text-[#008088]">
                             {{ $pets->count() }}+
                         </p>
                         <p class="mt-1 text-sm text-stone-500">Hewan tersedia</p>
                     </div>
 
                     <div>
-                        <p class="text-3xl font-extrabold text-[#2F5D3A]">
+                        <p class="text-3xl font-extrabold text-[#008088]">
                             {{ $categories->count() }}+
                         </p>
                         <p class="mt-1 text-sm text-stone-500">Kategori hewan</p>
                     </div>
 
                     <div>
-                        <p class="text-3xl font-extrabold text-[#2F5D3A]">100%</p>
+                        <p class="text-3xl font-extrabold text-[#008088]">100%</p>
                         <p class="mt-1 text-sm text-stone-500">Penuh kasih sayang</p>
                     </div>
                 </div>
             </div>
 
             <div class="relative">
-                <div class="absolute -right-8 -top-8 h-40 w-40 rounded-full bg-[#dce9d9] blur-2xl"></div>
+                <div class="absolute -right-8 -top-8 h-40 w-40 rounded-full bg-[#D3EEEF] blur-2xl"></div>
 
-                <div class="relative overflow-hidden rounded-[2rem] bg-[#e7ede2] p-3 shadow-2xl shadow-[#2F5D3A]/10">
+                <div class="relative overflow-hidden rounded-[2rem] bg-[#DEF0F1] p-3 shadow-2xl shadow-[#008088]/10">
                     <img
                         src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=1000&q=85"
                         alt="Anjing sahabat ADOPET"
@@ -114,8 +114,8 @@
                     >
 
                     <div class="absolute bottom-8 left-8 right-8 rounded-2xl bg-white/95 p-5 shadow-xl backdrop-blur">
-                        <p class="text-sm font-semibold text-[#A67C52]">MULAI PERJALANANMU</p>
-                        <p class="mt-1 text-xl font-extrabold text-[#2F5D3A]">
+                        <p class="text-sm font-semibold text-[#C8352E]">MULAI PERJALANANMU</p>
+                        <p class="mt-1 text-xl font-extrabold text-[#008088]">
                             Satu adopsi, satu kehidupan baru.
                         </p>
                     </div>
@@ -130,10 +130,10 @@
         <div class="mx-auto max-w-7xl px-6 lg:px-8">
 
             <div class="text-center">
-                <p class="text-sm font-bold uppercase tracking-[.2em] text-[#A67C52]">
+                <p class="text-sm font-bold uppercase tracking-[.2em] text-[#C8352E]">
                     Jelajahi kategori
                 </p>
-                <h2 class="mt-3 text-3xl font-extrabold text-[#2F5D3A] sm:text-4xl">
+                <h2 class="mt-3 text-3xl font-extrabold text-[#008088] sm:text-4xl">
                     Temukan Teman Favoritmu
                 </h2>
                 <p class="mx-auto mt-4 max-w-xl text-stone-500">
@@ -144,13 +144,13 @@
             <div class="mt-12 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
                 @forelse($categories as $category)
                     <a href="{{ route('pets.index', ['category' => $category->id]) }}"
-                       class="group rounded-2xl border border-[#e9eee7] bg-[#fafbf8] p-7 text-center transition hover:-translate-y-1 hover:border-[#A67C52] hover:bg-[#edf3ed]">
+                       class="group rounded-2xl border border-[#E4F0F1] bg-[#F7FCFC] p-7 text-center transition hover:-translate-y-1 hover:border-[#C8352E] hover:bg-[#EBF5F5]">
 
-                        <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#e5eee2] text-3xl">
+                        <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#DDF2F3] text-3xl">
                             🐾
                         </div>
 
-                        <h3 class="mt-4 font-extrabold text-[#2F5D3A]">
+                        <h3 class="mt-4 font-extrabold text-[#008088]">
                             {{ $category->name }}
                         </h3>
 
@@ -174,10 +174,10 @@
 
             <div class="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
                 <div>
-                    <p class="text-sm font-bold uppercase tracking-[.2em] text-[#A67C52]">
+                    <p class="text-sm font-bold uppercase tracking-[.2em] text-[#C8352E]">
                         Sahabat menunggumu
                     </p>
-                    <h2 class="mt-3 text-3xl font-extrabold text-[#2F5D3A] sm:text-4xl">
+                    <h2 class="mt-3 text-3xl font-extrabold text-[#008088] sm:text-4xl">
                         Hewan Siap Diadopsi
                     </h2>
                     <p class="mt-3 text-stone-500">
@@ -186,16 +186,16 @@
                 </div>
 
                 <a href="{{ route('pets.index') }}"
-                   class="font-bold text-[#2F5D3A] hover:text-[#A67C52]">
+                   class="font-bold text-[#008088] hover:text-[#C8352E]">
                     Lihat Semua Hewan →
                 </a>
             </div>
 
             <div class="mt-10 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
                 @forelse($pets as $pet)
-                    <div class="group overflow-hidden rounded-3xl border border-[#e9eee7] bg-white shadow-sm transition hover:-translate-y-2 hover:shadow-xl">
+                    <div class="group overflow-hidden rounded-3xl border border-[#E4F0F1] bg-white shadow-sm transition hover:-translate-y-2 hover:shadow-xl">
 
-                        <div class="relative h-64 overflow-hidden bg-[#edf3ed]">
+                        <div class="relative h-64 overflow-hidden bg-[#EBF5F5]">
                             @if($pet->image)
                                 <img src="{{ asset('storage/' . $pet->image) }}"
                                      alt="{{ $pet->name }}"
@@ -206,7 +206,7 @@
                                 </div>
                             @endif
 
-                            <span class="absolute left-4 top-4 rounded-full bg-white px-4 py-2 text-xs font-bold text-[#2F5D3A] shadow">
+                            <span class="absolute left-4 top-4 rounded-full bg-white px-4 py-2 text-xs font-bold text-[#008088] shadow">
                                 {{ $pet->category->name ?? 'Hewan' }}
                             </span>
                         </div>
@@ -214,7 +214,7 @@
                         <div class="p-6">
                             <div class="flex items-start justify-between gap-3">
                                 <div>
-                                    <h3 class="text-xl font-extrabold text-[#2F5D3A]">
+                                    <h3 class="text-xl font-extrabold text-[#008088]">
                                         {{ $pet->name }}
                                     </h3>
                                     <p class="mt-1 text-sm text-stone-500">
@@ -222,7 +222,7 @@
                                     </p>
                                 </div>
 
-                                <span class="rounded-full bg-[#edf3ed] px-3 py-1 text-xs font-bold text-[#42664b]">
+                                <span class="rounded-full bg-[#EBF5F5] px-3 py-1 text-xs font-bold text-[#426566]">
                                     Tersedia
                                 </span>
                             </div>
@@ -238,7 +238,7 @@
                                 </p>
 
                                 <a href="{{ route('pets.show', $pet) }}"
-                                   class="block rounded-xl bg-[#2F5D3A] px-5 py-3 text-center text-sm font-bold text-white transition hover:bg-[#1F4128]">
+                                   class="block rounded-xl bg-[#008088] px-5 py-3 text-center text-sm font-bold text-white transition hover:bg-[#00666D]">
                                     Lihat Detail Hewan →
                                 </a>
                             </div>
@@ -247,7 +247,7 @@
                 @empty
                     <div class="col-span-full rounded-3xl bg-white p-12 text-center">
                         <div class="text-5xl">🐾</div>
-                        <h3 class="mt-4 text-xl font-bold text-[#2F5D3A]">
+                        <h3 class="mt-4 text-xl font-bold text-[#008088]">
                             Belum Ada Hewan Tersedia
                         </h3>
                         <p class="mt-2 text-stone-500">
@@ -261,11 +261,11 @@
     </section>
 
     {{-- TENTANG --}}
-    <section id="tentang" class="bg-[#2F5D3A] py-20 text-white">
+    <section id="tentang" class="bg-[#008088] py-20 text-white">
         <div class="mx-auto grid max-w-7xl items-center gap-12 px-6 lg:grid-cols-2 lg:px-8">
 
             <div>
-                <p class="text-sm font-bold uppercase tracking-[.2em] text-[#b7cdb4]">
+                <p class="text-sm font-bold uppercase tracking-[.2em] text-[#B3CDCE]">
                     Tentang ADOPET
                 </p>
 
@@ -280,7 +280,7 @@
                 </p>
 
                 <a href="{{ route('pets.index') }}"
-                   class="mt-8 inline-flex rounded-xl bg-white px-7 py-4 font-bold text-[#2F5D3A] transition hover:bg-[#e9f0e7]">
+                   class="mt-8 inline-flex rounded-xl bg-white px-7 py-4 font-bold text-[#008088] transition hover:bg-[#E3F3F4]">
                     Mulai Adopsi →
                 </a>
             </div>
@@ -327,33 +327,33 @@
         <div class="mx-auto max-w-7xl px-6 lg:px-8">
 
             <div class="text-center">
-                <p class="text-sm font-bold uppercase tracking-[.2em] text-[#A67C52]">
+                <p class="text-sm font-bold uppercase tracking-[.2em] text-[#C8352E]">
                     Proses sederhana
                 </p>
-                <h2 class="mt-3 text-3xl font-extrabold text-[#2F5D3A] sm:text-4xl">
+                <h2 class="mt-3 text-3xl font-extrabold text-[#008088] sm:text-4xl">
                     Bagaimana Cara Mengadopsi?
                 </h2>
             </div>
 
             <div class="mt-14 grid gap-8 md:grid-cols-3">
-                <div class="rounded-3xl bg-[#fafbf8] p-8 text-center">
-                    <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#e5eee2] text-3xl">🔎</div>
-                    <p class="mt-5 text-sm font-bold text-[#A67C52]">LANGKAH 01</p>
-                    <h3 class="mt-2 text-xl font-extrabold text-[#2F5D3A]">Pilih Hewan</h3>
+                <div class="rounded-3xl bg-[#F7FCFC] p-8 text-center">
+                    <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#DDF2F3] text-3xl">🔎</div>
+                    <p class="mt-5 text-sm font-bold text-[#C8352E]">LANGKAH 01</p>
+                    <h3 class="mt-2 text-xl font-extrabold text-[#008088]">Pilih Hewan</h3>
                     <p class="mt-3 leading-7 text-stone-500">Temukan hewan yang sesuai dengan keinginanmu.</p>
                 </div>
 
-                <div class="rounded-3xl bg-[#fafbf8] p-8 text-center">
-                    <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#e5eee2] text-3xl">📝</div>
-                    <p class="mt-5 text-sm font-bold text-[#A67C52]">LANGKAH 02</p>
-                    <h3 class="mt-2 text-xl font-extrabold text-[#2F5D3A]">Ajukan Adopsi</h3>
+                <div class="rounded-3xl bg-[#F7FCFC] p-8 text-center">
+                    <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#DDF2F3] text-3xl">📝</div>
+                    <p class="mt-5 text-sm font-bold text-[#C8352E]">LANGKAH 02</p>
+                    <h3 class="mt-2 text-xl font-extrabold text-[#008088]">Ajukan Adopsi</h3>
                     <p class="mt-3 leading-7 text-stone-500">Isi formulir pengajuan adopsi dengan lengkap.</p>
                 </div>
 
-                <div class="rounded-3xl bg-[#fafbf8] p-8 text-center">
-                    <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#e5eee2] text-3xl">🏡</div>
-                    <p class="mt-5 text-sm font-bold text-[#A67C52]">LANGKAH 03</p>
-                    <h3 class="mt-2 text-xl font-extrabold text-[#2F5D3A]">Sambut Sahabat</h3>
+                <div class="rounded-3xl bg-[#F7FCFC] p-8 text-center">
+                    <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#DDF2F3] text-3xl">🏡</div>
+                    <p class="mt-5 text-sm font-bold text-[#C8352E]">LANGKAH 03</p>
+                    <h3 class="mt-2 text-xl font-extrabold text-[#008088]">Sambut Sahabat</h3>
                     <p class="mt-3 leading-7 text-stone-500">Tunggu persetujuan dan sambut anggota keluarga baru.</p>
                 </div>
             </div>
@@ -363,8 +363,8 @@
 
     {{-- CTA --}}
     <section class="px-6 py-20">
-        <div class="mx-auto max-w-7xl rounded-[2rem] bg-[#e9f0e7] px-8 py-14 text-center sm:px-16">
-            <h2 class="text-3xl font-extrabold text-[#2F5D3A] sm:text-4xl">
+        <div class="mx-auto max-w-7xl rounded-[2rem] bg-[#E3F3F4] px-8 py-14 text-center sm:px-16">
+            <h2 class="text-3xl font-extrabold text-[#008088] sm:text-4xl">
                 Siap Menemukan Sahabat Baru?
             </h2>
 
@@ -374,18 +374,18 @@
             </p>
 
             <a href="{{ route('pets.index') }}"
-               class="mt-8 inline-flex rounded-xl bg-[#2F5D3A] px-8 py-4 font-bold text-white transition hover:bg-[#1F4128]">
+               class="mt-8 inline-flex rounded-xl bg-[#008088] px-8 py-4 font-bold text-white transition hover:bg-[#00666D]">
                 Temukan Sahabatku →
             </a>
         </div>
     </section>
 
     {{-- FOOTER --}}
-    <footer class="bg-[#1F4128] px-6 py-12 text-white">
+    <footer class="bg-[#00666D] px-6 py-12 text-white">
         <div class="mx-auto grid max-w-7xl gap-10 md:grid-cols-3">
 
             <div>
-                <h2 class="text-2xl font-extrabold">ADO<span class="text-[#A67C52]">PET.</span></h2>
+                <h2 class="text-2xl font-extrabold">ADO<span class="text-[#C8352E]">PET.</span></h2>
                 <p class="mt-4 max-w-sm text-sm leading-7 text-white/60">
                     Platform layanan adopsi dan perawatan hewan peliharaan.
                     Bersama menciptakan kehidupan yang lebih baik bagi setiap hewan.

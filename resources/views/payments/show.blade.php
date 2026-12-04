@@ -4,14 +4,14 @@
 @section('title', 'Detail Pembayaran - ADOPET')
 
 @section('content')
-<div class="min-h-screen bg-[#FAF5EC] py-10">
+<div class="min-h-screen bg-[#F8F0E0] py-10">
     <div class="adopet-container max-w-3xl">
 
         <div class="mt-6 mb-6">
-            <p class="text-sm font-bold text-[#8B5E3C] uppercase tracking-wider">
+            <p class="text-sm font-bold text-[#C8352E] uppercase tracking-wider">
                 ADOPET PAYMENT
             </p>
-            <h1 class="text-3xl font-extrabold text-[#2F5D3A] mt-2">
+            <h1 class="text-3xl font-extrabold text-[#008088] mt-2">
                 Detail Pembayaran
             </h1>
             <p class="text-sm text-gray-500 mt-2">
@@ -42,7 +42,7 @@
         <div class="adopet-card p-6 sm:p-8 space-y-5">
 
             <div class="flex items-center justify-between gap-3">
-                <h2 class="text-lg font-bold text-[#2F5D3A]">
+                <h2 class="text-lg font-bold text-[#008088]">
                     Informasi Transaksi
                 </h2>
 
@@ -61,7 +61,7 @@
                 @endif
             </div>
 
-            <div class="divide-y divide-[#E9E0D0]">
+            <div class="divide-y divide-[#EADFC8]">
 
                 <div class="flex justify-between gap-4 py-4">
                     <span class="text-sm text-gray-500">ID Transaksi</span>
@@ -151,9 +151,9 @@
 
             </div>
 
-            <div class="rounded-2xl bg-[#F2F5EF] p-5">
+            <div class="rounded-2xl bg-[#EDF7F7] p-5">
                 <p class="text-sm text-gray-500">Total Pembayaran</p>
-                <p class="text-3xl font-extrabold text-[#2F5D3A] mt-2">
+                <p class="text-3xl font-extrabold text-[#008088] mt-2">
                     Rp {{ number_format($payment->amount, 0, ',', '.') }}
                 </p>
             </div>
@@ -164,8 +164,8 @@
                 $paymentSetting->is_active &&
                 $paymentSetting->qr_code_path
             )
-                <div class="rounded-2xl border border-[#E9E0D0] bg-white p-6 text-center">
-                    <h3 class="text-lg font-bold text-[#2F5D3A]">
+                <div class="rounded-2xl border border-[#EADFC8] bg-white p-6 text-center">
+                    <h3 class="text-lg font-bold text-[#008088]">
                         QR Code Pembayaran
                     </h3>
 
@@ -177,11 +177,11 @@
                         <img
                             src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($paymentSetting->qr_code_path) }}"
                             alt="QR Code Pembayaran"
-                            class="w-full max-w-[280px] rounded-xl border border-[#E9E0D0] p-2"
+                            class="w-full max-w-[280px] rounded-xl border border-[#EADFC8] p-2"
                         >
                     </div>
 
-                    <p class="text-sm font-bold text-[#8B5E3C] mt-4">
+                    <p class="text-sm font-bold text-[#C8352E] mt-4">
                         {{ $paymentSetting->payment_label }}
                     </p>
 
@@ -213,7 +213,7 @@
 
             @if ($payment->proof_path)
                 <div>
-                    <h3 class="font-bold text-[#2F5D3A] mb-3">
+                    <h3 class="font-bold text-[#008088] mb-3">
                         Bukti Transfer Sebelumnya
                     </h3>
 
@@ -225,7 +225,7 @@
                         <img
                             src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($payment->proof_path) }}"
                             alt="Bukti pembayaran"
-                            class="w-full max-w-sm rounded-xl border border-[#E9E0D0]"
+                            class="w-full max-w-sm rounded-xl border border-[#EADFC8]"
                         >
                     </a>
                 </div>
@@ -236,8 +236,8 @@
                 auth()->user()->role === 'adopter' &&
                 in_array($payment->status, ['pending', 'rejected'])
             )
-                <div class="border-t border-[#E9E0D0] pt-5">
-                    <h3 class="font-bold text-[#2F5D3A] mb-2">
+                <div class="border-t border-[#EADFC8] pt-5">
+                    <h3 class="font-bold text-[#008088] mb-2">
                         {{ $payment->status === 'rejected'
                             ? 'Unggah Ulang Bukti Pembayaran'
                             : 'Unggah Bukti Pembayaran' }}
@@ -259,7 +259,7 @@
                             name="proof"
                             accept=".jpg,.jpeg,.png,image/jpeg,image/png"
                             required
-                            class="block w-full text-sm border border-[#E9E0D0] rounded-xl p-3 bg-white"
+                            class="block w-full text-sm border border-[#EADFC8] rounded-xl p-3 bg-white"
                         >
 
                         <button type="submit" class="adopet-button w-full mt-4">

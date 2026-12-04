@@ -4,16 +4,16 @@
 @section('title', 'Riwayat Layanan - ADOPET')
 
 @section('content')
-<div class="min-h-screen bg-[#FAF5EC] py-10">
+<div class="min-h-screen bg-[#F8F0E0] py-10">
     <div class="max-w-5xl mx-auto px-5">
 
         {{-- HEADER --}}
         <div class="mb-8">
-            <span class="text-sm font-semibold tracking-wider text-[#A67C52]">
+            <span class="text-sm font-semibold tracking-wider text-[#C8352E]">
                 ADOPET SERVICES
             </span>
 
-            <h1 class="text-3xl font-bold text-[#2F5D3A] mt-2">
+            <h1 class="text-3xl font-bold text-[#008088] mt-2">
                 Riwayat Layanan
             </h1>
 
@@ -53,12 +53,12 @@
         <section class="mb-12">
 
             <div class="flex items-center gap-3 mb-6">
-                <div class="bg-[#2F5D3A] text-white p-3 rounded-xl">
+                <div class="bg-[#008088] text-white p-3 rounded-xl">
                     ✚
                 </div>
 
                 <div>
-                    <h2 class="text-xl font-bold text-[#2F5D3A]">
+                    <h2 class="text-xl font-bold text-[#008088]">
                         Layanan Dokter
                     </h2>
 
@@ -70,13 +70,13 @@
 
             @forelse ($consultations as $item)
 
-                <div class="bg-white rounded-2xl shadow-sm border border-[#E9E2D6] p-6 mb-5">
+                <div class="bg-white rounded-2xl shadow-sm border border-[#EADFC8] p-6 mb-5">
 
                     {{-- JUDUL DAN STATUS --}}
                     <div class="flex justify-between items-start flex-wrap gap-3">
 
                         <div>
-                            <h3 class="font-bold text-lg text-[#2F5D3A]">
+                            <h3 class="font-bold text-lg text-[#008088]">
                                 {{ ucfirst(str_replace('_', ' ', $item->service_type)) }}
                             </h3>
 
@@ -176,7 +176,7 @@
 
             @empty
 
-                <div class="bg-white rounded-2xl border border-[#E9E2D6] p-8 text-center">
+                <div class="bg-white rounded-2xl border border-[#EADFC8] p-8 text-center">
                     <div class="text-4xl mb-3">🩺</div>
 
                     <h3 class="font-semibold text-gray-700">
@@ -200,12 +200,12 @@
         <section>
 
             <div class="flex items-center gap-3 mb-6">
-                <div class="bg-[#A67C52] text-white p-3 rounded-xl">
+                <div class="bg-[#C8352E] text-white p-3 rounded-xl">
                     🐾
                 </div>
 
                 <div>
-                    <h2 class="text-xl font-bold text-[#2F5D3A]">
+                    <h2 class="text-xl font-bold text-[#008088]">
                         Layanan Shelter
                     </h2>
 
@@ -217,13 +217,13 @@
 
             @forelse ($groomingRequests as $item)
 
-                <div class="bg-white rounded-2xl shadow-sm border border-[#E9E2D6] p-6 mb-5">
+                <div class="bg-white rounded-2xl shadow-sm border border-[#EADFC8] p-6 mb-5">
 
                     {{-- JUDUL DAN STATUS --}}
                     <div class="flex justify-between items-start flex-wrap gap-3">
 
                         <div>
-                            <h3 class="font-bold text-lg text-[#2F5D3A]">
+                            <h3 class="font-bold text-lg text-[#008088]">
                                 {{ $item->service_name }}
                             </h3>
 
@@ -292,7 +292,7 @@
 
                         <div>
                             <p class="text-gray-500">Tarif Grooming</p>
-                            <p class="font-bold text-lg text-[#2F5D3A] mt-1">
+                            <p class="font-bold text-lg text-[#008088] mt-1">
                                 {{ $item->amount
                                     ? 'Rp ' . number_format($item->amount, 0, ',', '.')
                                     : 'Belum ditentukan' }}
@@ -346,13 +346,13 @@
 
                         <div class="border-t border-gray-100 mt-5 pt-5">
 
-                            <div class="bg-[#F5F8F2] rounded-xl p-4 mb-4">
+                            <div class="bg-[#F0FAFA] rounded-xl p-4 mb-4">
                                 <p class="text-sm text-gray-600">
                                     Shelter telah menentukan tarif Grooming.
                                     Silakan periksa harga sebelum menyetujuinya.
                                 </p>
 
-                                <p class="text-2xl font-bold text-[#2F5D3A] mt-2">
+                                <p class="text-2xl font-bold text-[#008088] mt-2">
                                     Rp {{ number_format($item->amount, 0, ',', '.') }}
                                 </p>
                             </div>
@@ -365,7 +365,7 @@
                                 <button
                                     type="submit"
                                     onclick="return confirm('Apakah kamu menyetujui tarif Grooming ini dan ingin melanjutkan pembayaran?')"
-                                    class="bg-[#2F5D3A] text-white px-5 py-3 rounded-lg font-semibold hover:bg-[#1F4128] transition">
+                                    class="bg-[#008088] text-white px-5 py-3 rounded-lg font-semibold hover:bg-[#00666D] transition">
 
                                     Setujui Harga dan Lanjut Pembayaran
 
@@ -385,7 +385,7 @@
                                 Tarif awal Grooming:
                             </p>
 
-                            <p class="text-xl font-bold text-[#2F5D3A] mt-1">
+                            <p class="text-xl font-bold text-[#008088] mt-1">
                                 Rp {{ number_format($item->amount, 0, ',', '.') }}
                             </p>
 
@@ -434,7 +434,7 @@
 
             @empty
 
-                <div class="bg-white rounded-2xl border border-[#E9E2D6] p-8 text-center">
+                <div class="bg-white rounded-2xl border border-[#EADFC8] p-8 text-center">
                     <div class="text-4xl mb-3">🐾</div>
 
                     <h3 class="font-semibold text-gray-700">

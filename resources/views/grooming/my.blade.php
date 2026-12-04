@@ -4,15 +4,15 @@
 @section('title', 'Booking Grooming Saya - ADOPET')
 
 @section('content')
-<div class="min-h-screen bg-[#FAF5EC] py-10">
+<div class="min-h-screen bg-[#F8F0E0] py-10">
     <div class="max-w-5xl mx-auto px-5">
-        <h1 class="text-2xl font-bold text-[#2F5D3A] mb-6">Booking Grooming Saya</h1>
+        <h1 class="text-2xl font-bold text-[#008088] mb-6">Booking Grooming Saya</h1>
 
         @foreach ($requests as $item)
             <div class="bg-white rounded-xl shadow-sm p-6 mb-4">
                 <div class="flex justify-between flex-wrap gap-3">
                     <h2 class="font-bold text-lg">{{ $item->service_name }}</h2>
-                    <span class="text-sm font-semibold text-[#2F5D3A]">{{ ucfirst($item->status) }}</span>
+                    <span class="text-sm font-semibold text-[#008088]">{{ ucfirst($item->status) }}</span>
                 </div>
 
                 <p class="mt-2">Hewan: {{ $item->pet->name }}</p>
@@ -32,7 +32,7 @@
                 @if ($item->status === 'priced')
                     <form action="{{ route('grooming.accept-price', $item) }}" method="POST" class="mt-4">
                         @csrf
-                        <button class="bg-[#2F5D3A] text-white px-5 py-2 rounded-lg">
+                        <button class="bg-[#008088] text-white px-5 py-2 rounded-lg">
                             Setujui Harga dan Lanjut Pembayaran
                         </button>
                     </form>

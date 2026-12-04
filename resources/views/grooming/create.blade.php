@@ -3,16 +3,16 @@
 @section('title', 'Booking Grooming - ADOPET')
 
 @section('content')
-<div class="min-h-screen bg-[#FAF5EC] py-10">
+<div class="min-h-screen bg-[#F8F0E0] py-10">
     <div class="max-w-3xl mx-auto px-5">
 
         <a href="{{ url('/layanan') }}"
-           class="text-sm font-semibold text-[#2F5D3A] hover:underline">
+           class="text-sm font-semibold text-[#008088] hover:underline">
             &larr; Kembali ke Layanan
         </a>
 
         <div class="mt-6 mb-8">
-            <h1 class="text-3xl font-bold text-[#2F5D3A]">
+            <h1 class="text-3xl font-bold text-[#008088]">
                 Booking Grooming
             </h1>
             <p class="mt-2 text-gray-600">
@@ -50,7 +50,7 @@
                     </label>
 
                     <select name="pet_id" required
-                        class="w-full rounded-lg border-gray-300 focus:border-[#2F5D3A] focus:ring-[#2F5D3A]">
+                        class="w-full rounded-lg border-gray-300 focus:border-[#008088] focus:ring-[#008088]">
 
                         <option value="">-- Pilih Hewan --</option>
 
@@ -71,7 +71,7 @@
                     <select name="shelter_id"
                         id="shelter_id"
                         required
-                        class="w-full rounded-lg border-gray-300 focus:border-[#2F5D3A] focus:ring-[#2F5D3A]">
+                        class="w-full rounded-lg border-gray-300 focus:border-[#008088] focus:ring-[#008088]">
 
                         <option value="">-- Pilih Shelter --</option>
 
@@ -93,7 +93,7 @@
                         id="grooming_service_id"
                         required
                         disabled
-                        class="w-full rounded-lg border-gray-300 focus:border-[#2F5D3A] focus:ring-[#2F5D3A]">
+                        class="w-full rounded-lg border-gray-300 focus:border-[#008088] focus:ring-[#008088]">
 
                         <option value="">-- Pilih Shelter Terlebih Dahulu --</option>
                     </select>
@@ -108,7 +108,7 @@
                     </p>
 
                     <p id="service_price"
-                       class="mt-1 text-2xl font-bold text-[#2F5D3A]">
+                       class="mt-1 text-2xl font-bold text-[#008088]">
                         Rp0
                     </p>
 
@@ -125,7 +125,7 @@
                     <textarea name="description"
                         rows="3"
                         placeholder="Contoh: Mohon perhatikan kondisi hewan..."
-                        class="w-full rounded-lg border-gray-300 focus:border-[#2F5D3A] focus:ring-[#2F5D3A]">{{ old('description') }}</textarea>
+                        class="w-full rounded-lg border-gray-300 focus:border-[#008088] focus:ring-[#008088]">{{ old('description') }}</textarea>
                 </div>
 
                 <div>
@@ -138,7 +138,7 @@
                         min="{{ date('Y-m-d') }}"
                         value="{{ old('booking_date') }}"
                         required
-                        class="w-full rounded-lg border-gray-300 focus:border-[#2F5D3A] focus:ring-[#2F5D3A]">
+                        class="w-full rounded-lg border-gray-300 focus:border-[#008088] focus:ring-[#008088]">
                 </div>
 
                 <div>
@@ -150,11 +150,11 @@
                         name="booking_time"
                         value="{{ old('booking_time') }}"
                         required
-                        class="w-full rounded-lg border-gray-300 focus:border-[#2F5D3A] focus:ring-[#2F5D3A]">
+                        class="w-full rounded-lg border-gray-300 focus:border-[#008088] focus:ring-[#008088]">
                 </div>
 
                 <button type="submit"
-                    class="w-full rounded-lg bg-[#2F5D3A] px-6 py-3 font-semibold text-white transition hover:bg-green-800">
+                    class="w-full rounded-lg bg-[#008088] px-6 py-3 font-semibold text-white transition hover:bg-green-800">
                     Kirim Booking Grooming
                 </button>
 

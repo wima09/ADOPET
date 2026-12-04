@@ -10,11 +10,18 @@ export default {
     corePlugins: { container: false },
     theme: {
         extend: {
-            fontFamily: { sans: ['DM Sans', ...defaultTheme.fontFamily.sans] },
+            fontFamily: {
+                sans: ['Nunito', 'Plus Jakarta Sans', ...defaultTheme.fontFamily.sans],
+                display: ['Fredoka', 'Nunito', ...defaultTheme.fontFamily.sans],
+            },
             colors: {
-                forest: { DEFAULT: '#2F5D3A', dark: '#1F4128', light: '#E8F0E2' },
-                bark:   { DEFAULT: '#8B5E3C', dark: '#5C3D2A', light: '#F1E6D6' },
-                cream:  '#FAF5EC',
+                teal:   { DEFAULT: '#008088', dark: '#00666D', light: '#E0F1F2' },
+                coral:  { DEFAULT: '#F85048', dark: '#C8352E', light: '#FEE9E7' },
+                yellow: { DEFAULT: '#F8B018', dark: '#8A5B13', light: '#FEF1CF' },
+                cream:  { DEFAULT: '#F8F0E0', light: '#FCF8EF', dark: '#EADFC8' },
+
+                forest: { DEFAULT: '#008088', dark: '#00666D', light: '#E0F1F2' },
+                bark:   { DEFAULT: '#F85048', dark: '#C8352E', light: '#EADFC8' },
             },
         },
     },

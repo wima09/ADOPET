@@ -4,15 +4,15 @@
 @section('title', 'Kelola Pembayaran - ADOPET')
 
 @section('content')
-<div class="min-h-screen bg-[#FAF5EC] py-10">
+<div class="min-h-screen bg-[#F8F0E0] py-10">
     <div class="adopet-container">
 
         <div class="mt-6 mb-8">
-            <p class="text-sm font-bold text-[#8B5E3C] uppercase tracking-wider">
+            <p class="text-sm font-bold text-[#C8352E] uppercase tracking-wider">
                 {{ Auth::user()->role === 'admin' ? 'ADMIN PANEL' : 'SHELTER PANEL' }}
             </p>
 
-            <h1 class="text-3xl font-extrabold text-[#2F5D3A] mt-2">
+            <h1 class="text-3xl font-extrabold text-[#008088] mt-2">
                 Kelola Pembayaran
             </h1>
 
@@ -39,19 +39,19 @@
 
         <div class="adopet-card overflow-hidden">
 
-            <div class="p-5 border-b border-[#E9E0D0]">
-                <h2 class="font-bold text-[#2F5D3A]">
+            <div class="p-5 border-b border-[#EADFC8]">
+                <h2 class="font-bold text-[#008088]">
                     Daftar Transaksi
                 </h2>
             </div>
 
             @forelse ($payments as $payment)
-                <div class="p-5 border-b border-[#E9E0D0] last:border-0">
+                <div class="p-5 border-b border-[#EADFC8] last:border-0">
 
                     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
 
                         <div class="space-y-2">
-                            <p class="font-bold text-[#2F5D3A]">
+                            <p class="font-bold text-[#008088]">
                                 Transaksi #{{ $payment->id }}
                             </p>
 
@@ -93,7 +93,7 @@
                                 </p>
                             @endif
 
-                            <p class="text-lg font-extrabold text-[#2F5D3A]">
+                            <p class="text-lg font-extrabold text-[#008088]">
                                 Rp {{ number_format($payment->amount, 0, ',', '.') }}
                             </p>
 
@@ -143,7 +143,7 @@
                             @endif
 
                             <a href="{{ route('payments.show', $payment) }}"
-                               class="text-center text-sm font-semibold text-[#2F5D3A] hover:underline">
+                               class="text-center text-sm font-semibold text-[#008088] hover:underline">
                                 Detail Transaksi
                             </a>
 
@@ -162,7 +162,7 @@
                                         name="admin_notes"
                                         rows="2"
                                         placeholder="Catatan verifikasi (opsional)"
-                                        class="w-full border border-[#E9E0D0] rounded-xl p-3 text-sm"></textarea>
+                                        class="w-full border border-[#EADFC8] rounded-xl p-3 text-sm"></textarea>
 
                                     <button type="submit" name="status" value="verified"
                                             class="adopet-button w-full">
@@ -182,7 +182,7 @@
                 </div>
             @empty
                 <div class="p-12 text-center">
-                    <h3 class="font-bold text-[#2F5D3A]">
+                    <h3 class="font-bold text-[#008088]">
                         Belum Ada Transaksi
                     </h3>
                     <p class="text-sm text-gray-500 mt-2">

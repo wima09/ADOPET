@@ -18,11 +18,11 @@
         : 'shelter.grooming.status';
 @endphp
 
-<div class="min-h-screen bg-[#FAF5EC] py-10">
+<div class="min-h-screen bg-[#F8F0E0] py-10">
     <div class="max-w-6xl mx-auto px-5">
 
         <div class="mb-8">
-            <h1 class="text-2xl font-bold text-[#2F5D3A]">
+            <h1 class="text-2xl font-bold text-[#008088]">
                 Booking Grooming
             </h1>
 
@@ -66,7 +66,7 @@
 
                 <div class="flex justify-between items-start flex-wrap gap-3 mb-5">
                     <div>
-                        <h2 class="font-bold text-xl text-[#2F5D3A]">
+                        <h2 class="font-bold text-xl text-[#008088]">
                             {{ $item->service_name }}
                         </h2>
 
@@ -174,7 +174,7 @@
                                   class="w-full border rounded-lg p-3">{{ old('shelter_notes', $item->shelter_notes) }}</textarea>
 
                         <button type="submit"
-                                class="bg-[#2F5D3A] hover:bg-[#244A2E] text-white px-5 py-2 rounded-lg">
+                                class="bg-[#008088] hover:bg-[#00656B] text-white px-5 py-2 rounded-lg">
                             {{ $item->status === 'priced' ? 'Perbarui Harga' : 'Kirim Harga' }}
                         </button>
                     </form>

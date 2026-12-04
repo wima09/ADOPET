@@ -3,11 +3,11 @@
 @section('title', 'Rekap Penghasilan ADOPET')
 
 @section('content')
-<div class="min-h-screen bg-[#FAF5EC] py-10">
+<div class="min-h-screen bg-[#F8F0E0] py-10">
     <div class="max-w-7xl mx-auto px-5">
 
         <div class="mb-8">
-            <p class="text-sm font-semibold text-[#2F5D3A]">
+            <p class="text-sm font-semibold text-[#008088]">
                 ADOPET REPORT
             </p>
 
@@ -36,7 +36,7 @@
                         name="start_date"
                         value="{{ $startDate }}"
                         max="{{ now()->toDateString() }}"
-                        class="w-full rounded-lg border-gray-300 focus:border-[#2F5D3A] focus:ring-[#2F5D3A]"
+                        class="w-full rounded-lg border-gray-300 focus:border-[#008088] focus:ring-[#008088]"
                     >
                 </div>
 
@@ -50,14 +50,14 @@
                         name="end_date"
                         value="{{ $endDate }}"
                         max="{{ now()->toDateString() }}"
-                        class="w-full rounded-lg border-gray-300 focus:border-[#2F5D3A] focus:ring-[#2F5D3A]"
+                        class="w-full rounded-lg border-gray-300 focus:border-[#008088] focus:ring-[#008088]"
                     >
                 </div>
 
                 <div class="flex gap-2">
                     <button
                         type="submit"
-                        class="px-6 py-3 rounded-lg bg-[#2F5D3A] text-white font-semibold hover:bg-[#24492D]">
+                        class="px-6 py-3 rounded-lg bg-[#008088] text-white font-semibold hover:bg-[#00646A]">
                         Terapkan
                     </button>
 
@@ -75,7 +75,7 @@
 
             <div class="bg-white rounded-2xl shadow-sm p-6">
                 <p class="text-sm text-gray-500">Total Penghasilan</p>
-                <h2 class="text-2xl font-bold text-[#2F5D3A] mt-3">
+                <h2 class="text-2xl font-bold text-[#008088] mt-3">
                     Rp {{ number_format($totalIncome, 0, ',', '.') }}
                 </h2>
             </div>
@@ -202,7 +202,7 @@
                                 </td>
 
                                 <td colspan="2"
-                                    class="px-6 py-4 font-bold text-[#2F5D3A]">
+                                    class="px-6 py-4 font-bold text-[#008088]">
                                     Rp {{ number_format($totalIncome, 0, ',', '.') }}
                                 </td>
                             </tr>

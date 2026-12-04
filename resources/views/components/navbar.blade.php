@@ -1,9 +1,8 @@
-
 <nav class="navbar">
     <div class="container nav-content">
 
-        <a href="{{ route('home') }}" class="brand">
-            <span>🐾</span> Ado<span>Pet.</span>
+        <a href="{{ route('home') }}" class="brand" aria-label="ADOPET">
+            <img src="{{ asset('images/adopet-logo.png') }}" alt="ADOPET">
         </a>
 
         <button class="menu-toggle" id="menuToggle">

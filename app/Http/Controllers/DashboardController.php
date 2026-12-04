@@ -25,27 +25,25 @@ class DashboardController extends Controller
             default => $this->adopter($user),
         };
 
+        $data['featuredPets'] = Pet::with(['category', 'shelter'])
+            ->where('status', 'tersedia')
+            ->latest()
+            ->take(4)
+            ->get();
+
         return view('dashboard', $data);
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Admin: memantau seluruh sistem
-    |--------------------------------------------------------------------------
-    */
 
     private function admin(): array
     {
         $totalPets = Pet::count();
-        $availablePets = Pet::where('status', 'tersedia')->count();
-        $adoptedPets = Pet::where('status', 'diadopsi')->count();
+        $availablePets = Pet::where('status', 'tersedia')->count();$adoptedPets = Pet::where('status', 'diadopsi')->count();
 
         $totalApplications = AdoptionApplication::count();
-        $pendingApplications = AdoptionApplication::where('status', 'pending')->count();
-        $approvedApplications = AdoptionApplication::where('status', 'approved')->count();
+        $pendingApplications = AdoptionApplication::where('status', 'pending')->count();$approvedApplications = AdoptionApplication::where('status', 'approved')->count();
 
-        $totalConsultations = ConsultationRequest::count();
-        $pendingConsultations = ConsultationRequest::where('status', 'pending')->count();
+        $totalConsultations = ConsultationRequest::count();$pendingConsultations = ConsultationRequest::where('status', 'pending')->count();
 
         $recentApplications = AdoptionApplication::with(['pet', 'shelter'])
             ->latest()
@@ -69,7 +67,7 @@ class DashboardController extends Controller
                     'value' => $availablePets,
                     'unit' => 'Hewan',
                     'note' => "{$adoptedPets} sudah diadopsi · {$totalPets} total hewan",
-                    'percent' => $this->percent($availablePets, $totalPets),
+                    'percent' => $this->percent($availablePets,$totalPets),
                 ],
                 [
                     'icon' => '📂',
@@ -87,7 +85,7 @@ class DashboardController extends Controller
                     'value' => $pendingApplications,
                     'unit' => 'Pengajuan',
                     'note' => "{$approvedApplications} disetujui · {$totalApplications} total pengajuan",
-                    'percent' => $this->percent($pendingApplications, $totalApplications),
+                    'percent' => $this->percent($pendingApplications,$totalApplications),
                 ],
                 [
                     'icon' => '🩺',
@@ -96,7 +94,7 @@ class DashboardController extends Controller
                     'value' => $pendingConsultations,
                     'unit' => 'Konsultasi',
                     'note' => "{$totalConsultations} total konsultasi",
-                    'percent' => $this->percent($pendingConsultations, $totalConsultations),
+                    'percent' => $this->percent($pendingConsultations,$totalConsultations),
                 ],
             ],
             'sections' => [
@@ -111,27 +109,21 @@ class DashboardController extends Controller
         ];
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Petugas shelter: hewan dan pengajuan di shelter miliknya
-    |--------------------------------------------------------------------------
-    */
 
     private function shelter(int $userId): array
     {
-        $shelter = Shelter::where('user_id', $userId)->first();
+        $shelter = Shelter::where('user_id',$userId)->first();
 
-        // Jika profil shelter belum ada, semua angka menjadi 0
-        $shelterId = $shelter?->id ?? 0;
+        $shelterId =$shelter?->id ?? 0;
 
-        $totalPets = Pet::where('shelter_id', $shelterId)->count();
-        $availablePets = Pet::where('shelter_id', $shelterId)->where('status', 'tersedia')->count();
-        $adoptedPets = Pet::where('shelter_id', $shelterId)->where('status', 'diadopsi')->count();
+        $totalPets = Pet::where('shelter_id',$shelterId)->count();
+        $availablePets = Pet::where('shelter_id',$shelterId)->where('status', 'tersedia')->count();
+        $adoptedPets = Pet::where('shelter_id',$shelterId)->where('status', 'diadopsi')->count();
 
-        $totalApplications = AdoptionApplication::where('shelter_id', $shelterId)->count();
-        $pendingApplications = AdoptionApplication::where('shelter_id', $shelterId)
+        $totalApplications = AdoptionApplication::where('shelter_id',$shelterId)->count();
+        $pendingApplications = AdoptionApplication::where('shelter_id',$shelterId)
             ->where('status', 'pending')->count();
-        $approvedApplications = AdoptionApplication::where('shelter_id', $shelterId)
+        $approvedApplications = AdoptionApplication::where('shelter_id',$shelterId)
             ->where('status', 'approved')->count();
 
         $recentApplications = AdoptionApplication::with(['pet', 'shelter'])
@@ -157,7 +149,7 @@ class DashboardController extends Controller
                     'value' => $availablePets,
                     'unit' => 'Hewan',
                     'note' => "{$totalPets} total hewan di shelter",
-                    'percent' => $this->percent($availablePets, $totalPets),
+                    'percent' => $this->percent($availablePets,$totalPets),
                 ],
                 [
                     'icon' => '🏡',
@@ -166,7 +158,7 @@ class DashboardController extends Controller
                     'value' => $adoptedPets,
                     'unit' => 'Hewan',
                     'note' => 'Hewan yang sudah mendapat rumah',
-                    'percent' => $this->percent($adoptedPets, $totalPets),
+                    'percent' => $this->percent($adoptedPets,$totalPets),
                 ],
                 [
                     'icon' => '📋',
@@ -175,7 +167,7 @@ class DashboardController extends Controller
                     'value' => $pendingApplications,
                     'unit' => 'Pengajuan',
                     'note' => "{$approvedApplications} disetujui · {$totalApplications} total pengajuan",
-                    'percent' => $this->percent($pendingApplications, $totalApplications),
+                    'percent' => $this->percent($pendingApplications,$totalApplications),
                 ],
             ],
             'sections' => [
@@ -190,21 +182,16 @@ class DashboardController extends Controller
         ];
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Dokter: konsultasi yang ditujukan kepadanya
-    |--------------------------------------------------------------------------
-    */
 
     private function doctor(int $doctorId): array
     {
-        $totalConsultations = ConsultationRequest::where('doctor_id', $doctorId)->count();
-        $pendingConsultations = ConsultationRequest::where('doctor_id', $doctorId)
+        $totalConsultations = ConsultationRequest::where('doctor_id',$doctorId)->count();
+        $pendingConsultations = ConsultationRequest::where('doctor_id',$doctorId)
             ->where('status', 'pending')->count();
-        $approvedConsultations = ConsultationRequest::where('doctor_id', $doctorId)
+        $approvedConsultations = ConsultationRequest::where('doctor_id',$doctorId)
             ->where('status', 'approved')->count();
 
-        $activeSchedules = DoctorAvailability::where('doctor_id', $doctorId)
+        $activeSchedules = DoctorAvailability::where('doctor_id',$doctorId)
             ->where('is_active', true)->count();
 
         $recentConsultations = ConsultationRequest::with([
@@ -234,7 +221,7 @@ class DashboardController extends Controller
                     'value' => $pendingConsultations,
                     'unit' => 'Konsultasi',
                     'note' => "{$totalConsultations} total konsultasi",
-                    'percent' => $this->percent($pendingConsultations, $totalConsultations),
+                    'percent' => $this->percent($pendingConsultations,$totalConsultations),
                 ],
                 [
                     'icon' => '✅',
@@ -243,7 +230,7 @@ class DashboardController extends Controller
                     'value' => $approvedConsultations,
                     'unit' => 'Konsultasi',
                     'note' => 'Sudah dikonfirmasi',
-                    'percent' => $this->percent($approvedConsultations, $totalConsultations),
+                    'percent' => $this->percent($approvedConsultations,$totalConsultations),
                 ],
                 [
                     'icon' => '🗓️',
@@ -267,31 +254,26 @@ class DashboardController extends Controller
         ];
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Adopter: hanya pengajuan dan konsultasi miliknya sendiri
-    |--------------------------------------------------------------------------
-    */
 
     private function adopter(User $user): array
     {
-        $applicationCounts = $user->adoptionApplications()
+        $applicationCounts =$user->adoptionApplications()
             ->selectRaw('status, COUNT(*) as total')
             ->groupBy('status')
             ->pluck('total', 'status');
 
-        $consultationCounts = $user->consultationRequests()
+        $consultationCounts =$user->consultationRequests()
             ->selectRaw('status, COUNT(*) as total')
             ->groupBy('status')
             ->pluck('total', 'status');
 
-        $recentApplications = $user->adoptionApplications()
+        $recentApplications =$user->adoptionApplications()
             ->with(['pet', 'shelter'])
             ->latest()
             ->take(5)
             ->get();
 
-        $recentConsultations = $user->consultationRequests()
+        $recentConsultations =$user->consultationRequests()
             ->with(['pet.category', 'externalPet', 'doctor'])
             ->latest()
             ->take(5)
@@ -303,7 +285,7 @@ class DashboardController extends Controller
                 'title' => 'Setiap Hewan Berhak',
                 'highlight' => 'Mendapatkan Rumah.',
                 'text' => 'Temukan hewan yang cocok denganmu, ajukan adopsi, dan pantau statusnya di sini.',
-                'button_label' => 'Cari Hewan',
+                'button_label' => 'Jelajahi Katalog Hewan',
                 'button_url' => route('pets.index'),
             ],
             'cards' => [],
@@ -312,8 +294,7 @@ class DashboardController extends Controller
                     'title' => 'Pengajuan Adopsi Saya',
                     'counts' => [
                         'pending' => $applicationCounts->get('pending', 0),
-                        'approved' => $applicationCounts->get('approved', 0),
-                        'rejected' => $applicationCounts->get('rejected', 0),
+                        'approved' => $applicationCounts->get('approved', 0), 'rejected' =>$applicationCounts->get('rejected', 0),
                     ],
                     'items' => $this->applicationItems($recentApplications, 'adoptions.my.show', true),
                     'link' => ['label' => 'Lihat semua riwayat', 'url' => route('adoptions.my')],
@@ -323,8 +304,7 @@ class DashboardController extends Controller
                     'title' => 'Konsultasi Saya',
                     'counts' => [
                         'pending' => $consultationCounts->get('pending', 0),
-                        'approved' => $consultationCounts->get('approved', 0),
-                        'rejected' => $consultationCounts->get('rejected', 0),
+                        'approved' => $consultationCounts->get('approved', 0), 'rejected' =>$consultationCounts->get('rejected', 0),
                     ],
                     'items' => $this->consultationItems($recentConsultations, false),
                     'link' => ['label' => 'Lihat semua riwayat', 'url' => route('consultations.my')],
@@ -334,18 +314,13 @@ class DashboardController extends Controller
         ];
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Helper
-    |--------------------------------------------------------------------------
-    */
 
-    private function percent(int $part, int $total): int
+    private function percent(int $part, int$total): int
     {
         return $total > 0 ? (int) round($part / $total * 100) : 0;
     }
 
-    private function applicationItems(Collection $applications, string $routeName, bool $forAdopter): array
+    private function applicationItems(Collection $applications, string $routeName, bool$forAdopter): array
     {
         return $applications->map(fn ($application) => [
             'title' => $application->pet->name ?? 'Hewan',
@@ -354,11 +329,11 @@ class DashboardController extends Controller
                 : 'Pengaju: ' . $application->full_name,
             'date' => $application->created_at->format('d M Y'),
             'status' => $application->status,
-            'url' => route($routeName, $application),
+            'url' => route($routeName,$application),
         ])->all();
     }
 
-    private function consultationItems(Collection $consultations, bool $forDoctor): array
+    private function consultationItems(Collection $consultations, bool$forDoctor): array
     {
         return $consultations->map(fn ($consultation) => [
             'title' => $consultation->pet

@@ -33,7 +33,7 @@
             font-size: 27px;
             font-weight: bold;
             letter-spacing: 3px;
-            color: #52796f;
+            color: #4F7A7C;
         }
 
         .subtitle {
@@ -59,7 +59,7 @@
         .section-title {
             font-size: 10px;
             font-weight: bold;
-            color: #52796f;
+            color: #4F7A7C;
             margin-bottom: 10px;
             text-transform: uppercase;
         }
@@ -92,7 +92,7 @@
         .total-value {
             font-size: 18px;
             font-weight: bold;
-            color: #52796f;
+            color: #4F7A7C;
             text-align: right;
         }
 
@@ -100,8 +100,8 @@
             margin-top: 20px;
             padding: 10px;
             text-align: center;
-            border: 1px solid #52796f;
-            color: #52796f;
+            border: 1px solid #4F7A7C;
+            color: #4F7A7C;
             font-weight: bold;
             font-size: 12px;
             letter-spacing: 1px;

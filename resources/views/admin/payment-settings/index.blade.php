@@ -4,11 +4,11 @@
 @section('title', 'Pengaturan Pembayaran - ADOPET')
 
 @section('content')
-<div class="min-h-screen bg-[#FAF5EC] py-10">
+<div class="min-h-screen bg-[#F8F0E0] py-10">
     <div class="adopet-container max-w-3xl">
 
         <div class="mb-6">
-            <h1 class="text-2xl font-bold text-[#3D5142]">
+            <h1 class="text-2xl font-bold text-[#375557]">
                 Pengaturan Pembayaran
             </h1>
             <p class="mt-2 text-gray-600">
@@ -34,7 +34,7 @@
 
         <div class="adopet-card rounded-2xl bg-white p-6 shadow-sm">
 
-            <h2 class="mb-5 text-lg font-semibold text-[#3D5142]">
+            <h2 class="mb-5 text-lg font-semibold text-[#375557]">
                 Informasi Barcode
             </h2>
 
@@ -82,7 +82,7 @@
                         placeholder="Contoh: DANA atau QRIS"
                         required
                         maxlength="50"
-                        class="w-full rounded-lg border border-gray-300 px-4 py-3 focus:border-[#6B8068] focus:outline-none"
+                        class="w-full rounded-lg border border-gray-300 px-4 py-3 focus:border-[#5A8B8E] focus:outline-none"
                     >
                 </div>
 
@@ -122,7 +122,7 @@
 
                 <button
                     type="submit"
-                    class="adopet-button w-full rounded-lg bg-[#526B55] px-5 py-3 font-semibold text-white hover:bg-[#405742]"
+                    class="adopet-button w-full rounded-lg bg-[#4A7173] px-5 py-3 font-semibold text-white hover:bg-[#3B5A5C]"
                 >
                     Simpan Pengaturan
                 </button>

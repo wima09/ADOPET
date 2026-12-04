@@ -20,16 +20,16 @@
         : 'shelter.grooming-services.destroy';
 @endphp
 
-<div class="min-h-screen bg-[#FAF5EC] py-10">
+<div class="min-h-screen bg-[#F8F0E0] py-10">
     <div class="max-w-6xl mx-auto px-4">
 
         <a href="{{ route('dashboard') }}"
-           class="text-sm font-semibold text-[#2F5D3A] hover:underline">
+           class="text-sm font-semibold text-[#008088] hover:underline">
             ← Kembali ke Dashboard
         </a>
 
         <div class="mt-6 mb-8">
-            <h1 class="text-3xl font-bold text-[#2F5D3A]">
+            <h1 class="text-3xl font-bold text-[#008088]">
                 Kelola Layanan Grooming
             </h1>
             <p class="text-gray-600 mt-2">
@@ -57,7 +57,7 @@
 
         {{-- FORM TAMBAH LAYANAN --}}
         <div class="bg-white rounded-2xl shadow-sm p-6 mb-8">
-            <h2 class="text-xl font-bold text-[#2F5D3A] mb-5">
+            <h2 class="text-xl font-bold text-[#008088] mb-5">
                 Tambah Layanan Grooming
             </h2>
 
@@ -104,7 +104,7 @@
                 </div>
 
                 <button type="submit"
-                    class="rounded-lg bg-[#2F5D3A] px-6 py-3 font-semibold text-white hover:bg-green-800">
+                    class="rounded-lg bg-[#008088] px-6 py-3 font-semibold text-white hover:bg-green-800">
                     + Tambahkan Layanan
                 </button>
             </form>
@@ -112,7 +112,7 @@
 
         {{-- DAFTAR LAYANAN --}}
         <div class="bg-white rounded-2xl shadow-sm p-6">
-            <h2 class="text-xl font-bold text-[#2F5D3A] mb-5">
+            <h2 class="text-xl font-bold text-[#008088] mb-5">
                 {{ $isAdmin ? 'Semua Layanan Grooming' : 'Daftar Layanan Saya' }}
             </h2>
 
@@ -120,9 +120,9 @@
                 <div class="border border-gray-200 rounded-xl p-5 mb-4">
 
                     @if($isAdmin)
-                        <div class="mb-4 rounded-lg bg-[#EFF4ED] p-3">
+                        <div class="mb-4 rounded-lg bg-[#EAF6F7] p-3">
                             <span class="text-sm text-gray-600">Pemilik Shelter:</span>
-                            <strong class="text-[#2F5D3A]">
+                            <strong class="text-[#008088]">
                                 {{ $service->shelter?->name ?? 'Shelter tidak ditemukan' }}
                             </strong>
                         </div>
@@ -163,7 +163,7 @@
                         </div>
 
                         <button type="submit"
-                            class="rounded-lg bg-[#2F5D3A] px-5 py-2 text-white font-semibold">
+                            class="rounded-lg bg-[#008088] px-5 py-2 text-white font-semibold">
                             Simpan Perubahan
                         </button>
                     </form>

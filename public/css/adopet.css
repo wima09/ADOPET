@@ -1,11 +1,11 @@
 ﻿:root {
-    --green: #688c6b;
-    --dark-green: #3e6547;
-    --light-green: #eaf2e8;
-    --cream: #faf8f1;
-    --dark: #29352d;
+    --green: #008088;
+    --dark-green: #00666D;
+    --light-green: #E4F5F6;
+    --cream: #FCF8EF;
+    --dark: #253839;
     --gray: #7b827c;
-    --border: #e7eae4;
+    --border: #EFEADF;
 }
 
 * {
@@ -15,7 +15,7 @@
 }
 
 body {
-    font-family: 'DM Sans', sans-serif;
+    font-family: 'Nunito', sans-serif;
     color: var(--dark);
     background: white;
     line-height: 1.7;
@@ -514,13 +514,13 @@ button, input, select {
 
 .cta-section p {
     margin-bottom: 25px;
-    color: #e0e9df;
+    color: #DBECED;
 }
 
 /* FOOTER */
 
 .footer {
-    background: #25362a;
+    background: #233738;
     color: white;
     padding-top: 55px;
 }
@@ -539,7 +539,7 @@ button, input, select {
 
 .footer-grid p, .footer-grid a:not(.brand) {
     display: block;
-    color: #c4cec4;
+    color: #BDD4D5;
     font-size: 13px;
     margin-bottom: 10px;
 }
@@ -549,12 +549,12 @@ button, input, select {
 }
 
 .footer-bottom {
-    border-top: 1px solid #506052;
+    border-top: 1px solid #45696B;
     padding: 18px 0;
     display: flex;
     justify-content: space-between;
     font-size: 12px;
-    color: #c4cec4;
+    color: #BDD4D5;
 }
 
 /* AUTH */
@@ -851,8 +851,8 @@ button, input, select {
 }
 
 .status-tersedia {
-    background: #e4f1e2;
-    color: #355b40;
+    background: #DDF5F6;
+    color: #00858C;
 }
 
 .status-proses {
@@ -957,7 +957,7 @@ button, input, select {
 .form-group select:focus,
 .form-group textarea:focus {
     border-color: var(--green);
-    box-shadow: 0 0 0 3px rgba(100, 134, 106, .08);
+    box-shadow: 0 0 0 3px rgba(91, 140, 143, .08);
 }
 
 .form-group textarea {
@@ -1272,8 +1272,8 @@ button, input, select {
 }
 
 .status-approved {
-    background: #e4f1e2;
-    color: #355b40;
+    background: #DDF5F6;
+    color: #00858C;
 }
 
 .status-pending {
@@ -1357,12 +1357,12 @@ button, input, select {
 }
 
 .btn-approve {
-    background: #e4f1e2;
-    color: #355b40;
+    background: #DDF5F6;
+    color: #00858C;
 }
 
 .btn-approve:hover {
-    background: #cfe5cc;
+    background: #D0E0E1;
 }
 
 .btn-reject {
@@ -1448,24 +1448,24 @@ button, input, select {
 }
 
 :root {
-    --green: #4E7D52;
-    --dark-green: #2F5D3A;
-    --light-green: #E8F0E2;
-    --brown: #8B5E3C;
-    --dark-brown: #5C3D2A;
-    --light-brown: #F1E6D6;
-    --cream: #FAF5EC;
-    --dark: #2B2A26;
+    --green: #008088;
+    --dark-green: #008088;
+    --light-green: #DCF4F6;
+    --brown: #C8352E;
+    --dark-brown: #8A5B13;
+    --light-brown: #FEF1CF;
+    --cream: #F8F0E0;
+    --dark: #233738;
     --gray: #7A736A;
-    --border: #E9E0D0;
+    --border: #EADFC8;
 }
 
 body { background: var(--cream); }
 .eyebrow { color: var(--brown); }
 .dashboard-card:hover { border-color: var(--brown); }
 .status-completed {
-    background: #F1E6D6;
-    color: #5C3D2A;
+    background: #FEF1CF;
+    color: #8A5B13;
 }
 
 
@@ -1575,7 +1575,7 @@ body { background: var(--cream); }
     display: block;
     box-sizing: border-box;
     text-align: center;
-    border-top: 1px solid #506052;
+    border-top: 1px solid #45696B;
 }
 
 .footer .footer-bottom p {
@@ -1604,3 +1604,65 @@ body { background: var(--cream); }
 }
 
 
+
+
+/* ADOPET THEME 2026 */
+:root {
+    --teal: #008088;
+    --teal-dark: #00666D;
+    --teal-light: #E0F1F2;
+    --coral: #F85048;
+    --coral-dark: #C8352E;
+    --yellow: #F8B018;
+    --yellow-dark: #8A5B13;
+    --yellow-light: #FEF1CF;
+    --cream: #F8F0E0;
+    --cream-light: #FCF8EF;
+    --cream-dark: #EADFC8;
+}
+
+body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--cream);
+}
+
+h1, h2, h3, h4, h5,
+.brand,
+.eyebrow,
+.btn-primary,
+.btn-outline {
+    font-family: 'Fredoka', 'Nunito', sans-serif;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+}
+
+.brand img {
+    height: 52px;
+    width: auto;
+}
+
+/* Tombol sekunder: coral */
+.btn-outline {
+    border-color: var(--coral);
+    color: var(--coral-dark);
+}
+
+.btn-outline:hover {
+    background: var(--coral);
+    border-color: var(--coral);
+    color: #ffffff;
+}
+
+/* Ikon: kuning */
+.dashboard-icon,
+.service-icon {
+    background: var(--yellow-light);
+}
+
+.status-completed {
+    background: var(--yellow-light);
+    color: var(--yellow-dark);
+}
