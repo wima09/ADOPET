@@ -224,62 +224,14 @@ class PetManagementController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            // Mengetahui status hewan sebelum diperbarui.
-            $wasAvailable = $lockedPet->status === 'tersedia';
-
             // Jika hewan dikembalikan menjadi tersedia,
             // lepaskan kepemilikan adopter sebelumnya.
             if ($validated['status'] === 'tersedia') {
                 $validated['owner_id'] = null;
             }
 
+            // Memperbarui data hewan tanpa membatalkan pengajuan adopsi.
             $lockedPet->update($validated);
-
-            // Proses sinkronisasi jika hewan dikembalikan menjadi tersedia.
-            if ($validated['status'] === 'tersedia') {
-
-                // Jika sebelumnya sudah tersedia, batalkan hanya approved.
-                // Jika sebelumnya tidak tersedia, batalkan pending dan approved.
-                $statusesToCancel = $wasAvailable
-                    ? ['approved']
-                    : ['pending', 'approved'];
-
-                $applications = AdoptionApplication::where(
-                    'pet_id',
-                    $lockedPet->id
-                )
-                    ->whereIn('status', $statusesToCancel)
-                    ->get();
-
-                $applicationIds = $applications->pluck('id');
-
-                if ($applicationIds->isNotEmpty()) {
-
-                    // Membatalkan pengajuan tanpa menghapus riwayat.
-                    AdoptionApplication::whereIn('id', $applicationIds)
-                        ->update([
-                            'status' => 'cancelled',
-                            'review_notes' => 'Pengajuan dibatalkan karena status hewan dikembalikan menjadi tersedia.',
-                            'reviewed_at' => now(),
-                            'updated_at' => now(),
-                        ]);
-
-                    // Menolak hanya pembayaran adopsi yang masih pending.
-                    // Pembayaran verified tidak akan diubah.
-                    Payment::where(
-                        'payable_type',
-                        (new AdoptionApplication())->getMorphClass()
-                    )
-                        ->whereIn('payable_id', $applicationIds)
-                        ->where('service_type', 'adoption')
-                        ->where('status', 'pending')
-                        ->update([
-                            'status' => 'rejected',
-                            'admin_notes' => 'Pembayaran dibatalkan karena pengajuan adopsi ditutup dan hewan dikembalikan menjadi tersedia.',
-                            'updated_at' => now(),
-                        ]);
-                }
-            }
         });
 
         return redirect()
@@ -290,21 +242,17 @@ class PetManagementController extends Controller
     /**
      * Menghapus hewan.
      */
+   
     public function destroy(Pet $pet)
     {
-        if ($pet->adoptionApplications()->exists()) {
-            return back()->with('error', 'Hewan ini tidak bisa dihapus karena masih memiliki pengajuan adopsi.');
-        }
-
-        if ($pet->image && !filter_var($pet->image, FILTER_VALIDATE_URL)) {
-            Storage::disk('public')->delete($pet->image);
-        }
-
+        // Menghapus hewan dari katalog tanpa menghapus riwayatnya.
         $pet->delete();
 
-        return redirect()->route('management.pets.index')
-            ->with('success', 'Data hewan berhasil dihapus.');
+        return redirect()
+            ->route('management.pets.index')
+            ->with('success', 'Hewan berhasil dihapus dari katalog.');
     }
+
 
     /**
      * Memastikan shelter hanya mengakses hewan miliknya.
