@@ -243,15 +243,25 @@ class PetManagementController extends Controller
      * Menghapus hewan.
      */
    
+
     public function destroy(Pet $pet)
     {
-        // Menghapus hewan dari katalog tanpa menghapus riwayatnya.
+        // Hewan hanya boleh dihapus jika statusnya tersedia.
+        if ($pet->status !== 'tersedia') {
+            return back()->with(
+                'error',
+                'Hewan hanya bisa dihapus jika statusnya tersedia. Ubah status hewan menjadi tersedia terlebih dahulu.'
+            );
+        }
+
+        // Menghapus hewan dari katalog menggunakan Soft Delete.
         $pet->delete();
 
         return redirect()
             ->route('management.pets.index')
             ->with('success', 'Hewan berhasil dihapus dari katalog.');
     }
+
 
 
     /**
