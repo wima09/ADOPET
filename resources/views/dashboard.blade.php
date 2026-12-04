@@ -150,7 +150,7 @@
 
         <!-- 3. SECTIONS (PENGAJUAN ADOPSI SAYA & KONSULTASI SAYA) -->
         @if(!empty($sections))
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="grid grid-cols-1 {{ count($sections) > 1 ? 'lg:grid-cols-2' : '' }} gap-6">
                 @foreach($sections as $section)
                     <div class="bg-white rounded-3xl p-6 sm:p-7 border border-cream-dark shadow-sm flex flex-col justify-between space-y-5">
                         <div class="space-y-5">
