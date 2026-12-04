@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('title', 'Pengajuan Adopsi Saya')
@@ -36,18 +37,14 @@
                     <div class="adoption-history-pet">
 
                         @if($application->pet && $application->pet->image)
-
                             <img
                                 src="{{ filter_var($application->pet->image, FILTER_VALIDATE_URL) ? $application->pet->image : asset('storage/'.$application->pet->image) }}"
                                 alt="{{ $application->pet->name }}"
                             >
-
                         @else
-
                             <div class="adoption-summary-placeholder">
                                 🐾
                             </div>
-
                         @endif
 
                     </div>
@@ -129,8 +126,40 @@
 
                         @endif
 
+                        @php
+                            $hasVerifiedPayment = $application->payments
+                                ->contains(function ($payment) {
+                                    return $payment->service_type === 'adoption'
+                                        && $payment->status === 'verified';
+                                });
+
+                            $canCancel = $application->status === 'pending'
+                                || (
+                                    $application->status === 'approved'
+                                    && $application->pet
+                                    && $application->pet->status === 'proses_adopsi'
+                                    && !$hasVerifiedPayment
+                                );
+                        @endphp
+
+                        @if ($canCancel)
+                            <form
+                                action="{{ route('adoptions.cancel', $application) }}"
+                                method="POST"
+                                onsubmit="return confirm('Apakah kamu yakin ingin membatalkan pengajuan adopsi ini?')"
+                                class="mt-3"
+                            >
+                                @csrf
+                                @method('PATCH')
+
+                                <button type="submit" class="btn-danger">
+                                    Batalkan Pengajuan
+                                </button>
+                            </form>
+                        @endif
+
                         <a href="{{ route('pets.index') }}"
-                        class="btn-primary">
+                           class="btn-primary">
                             Cari Hewan
                         </a>
 
@@ -164,8 +193,6 @@
         </div>
 
     </div>
-
-    
 </section>
 
 @endsection

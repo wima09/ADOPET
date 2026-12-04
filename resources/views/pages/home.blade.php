@@ -9,7 +9,7 @@
     <div class="container hero-grid">
 
         <div>
-            <span class="eyebrow">🐾 WELCOME TO ADOPET</span>
+            <span class="eyebrow">WELCOME TO ADOPET</span>
 
             <h1>
                 Berikan Mereka
@@ -23,12 +23,12 @@
             </p>
 
             <div class="hero-actions">
-                <a href="{{ route('adoption') }}" class="btn-primary">
-                    Temukan Sahabat →
+                <a href="#tentang" class="btn-outline">
+                    Tentang Kami
                 </a>
 
-                <a href="{{ route('about') }}" class="btn-outline">
-                    Tentang Kami
+                <a href="{{ route('register') }}" class="btn-primary">
+                    Bergabung Sekarang
                 </a>
             </div>
 
@@ -66,6 +66,44 @@
     </div>
 </section>
 
+{{-- TENTANG KAMI --}}
+<section class="section" id="tentang">
+    <div class="container">
+
+        <div class="page-banner">
+            <span class="eyebrow">ABOUT US</span>
+            <h2>Mengenal AdoPet</h2>
+            <p>Bersama menciptakan kehidupan lebih baik bagi hewan.</p>
+        </div>
+
+        <div class="about-grid">
+            <img
+                class="about-photo"
+                src="https://images.unsplash.com/photo-1450778869180-41d0601e046e?w=1000"
+                alt="Hewan peliharaan">
+
+            <div>
+                <span class="eyebrow">OUR STORY</span>
+
+                <h2>Setiap Hewan Berhak Mendapatkan Kasih Sayang.</h2>
+
+                <p>
+                    AdoPet adalah sistem layanan adopsi dan perawatan
+                    hewan peliharaan yang menghubungkan calon adopter,
+                    shelter, dan tenaga profesional perawatan hewan.
+                </p>
+
+                <p>
+                    Kami ingin mempermudah masyarakat menemukan sahabat
+                    baru sekaligus memastikan hewan mendapatkan
+                    perawatan yang layak.
+                </p>
+            </div>
+        </div>
+
+    </div>
+</section>
+
 <section class="section">
     <div class="container">
 
@@ -75,10 +113,6 @@
                 <h2>Temukan Sahabat Baru</h2>
                 <p>Hewan-hewan lucu sedang menunggu keluarga baru.</p>
             </div>
-
-            <a href="{{ route('adoption') }}" class="btn-outline">
-                Lihat Semua →
-            </a>
         </div>
 
         <div class="pet-grid">
@@ -185,16 +219,6 @@
             </a>
         </div>
 
-    </div>
-</section>
-
-<section class="cta-section">
-    <div class="container">
-        <h2>Satu Adopsi Bisa Mengubah Sebuah Kehidupan.</h2>
-        <p>Bergabunglah dengan komunitas pecinta hewan AdoPet.</p>
-        <a href="{{ route('register') }}" class="btn-white">
-            Bergabung Sekarang →
-        </a>
     </div>
 </section>
 

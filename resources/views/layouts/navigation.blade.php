@@ -9,14 +9,19 @@
             ['Kelola Hewan', 'management.pets.index', ['management.pets.*']],
             ['Kategori', 'management.categories.index', ['management.categories.*']],
             ['Pengajuan Adopsi', 'shelter.adoptions.index', ['shelter.adoptions.*']],
-            ['Konsultasi', 'consultations.index', ['consultations.*']],
+            ['lihat Konsultasi', 'consultations.index', ['consultations.*']],
             ['Kelola Pembayaran', 'admin.payments.index', ['admin.payments.*']],
-             ['Rekap Penghasilan', 'admin.reports.income', ['admin.reports.*']],
+            ['Pengaturan Pembayaran', 'admin.payment-settings.index', ['admin.payment-settings.*']],
+            ['Kelola Grooming', 'admin.grooming-services.index', ['admin.grooming-services.*']],
+            ['Booking Grooming', 'admin.grooming.index', ['admin.grooming.*']],
+            ['Rekap Penghasilan', 'admin.reports.income', ['admin.reports.*']],
+            
         ],
         'shelter' => [
             ['Dashboard', 'dashboard', ['dashboard']],
             ['Kelola Hewan', 'management.pets.index', ['management.pets.*']],
             ['Kelola Layanan Grooming', 'shelter.grooming-services.index', ['shelter.grooming-services.*']],
+            ['kelola Booking Grooming', 'shelter.grooming.index', ['shelter.grooming.index']],
             ['kelola Pengajuan Adopsi', 'shelter.adoptions.index', ['shelter.adoptions.*']],
             ['Kelola Pembayaran', 'shelter.payments.index', ['shelter.payments.*']],
             ['Rekap Penghasilan', 'shelter.reports.income', ['shelter.reports.*']],
@@ -33,6 +38,7 @@
             ['Konsultasi Dokter', 'consultations.create', ['consultations.create']],
             ['Riwayat Pengajuan Adopsi', 'adoptions.index', ['adoptions.*']],
             ['Riwayat Layanan', 'consultations.my', ['consultations.my', 'grooming.my']],
+            ['Riwayat Pembayaran', 'payments.history', ['payments.history']],
         ],
     };
 @endphp

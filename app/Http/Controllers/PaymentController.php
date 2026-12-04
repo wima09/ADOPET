@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\PaymentSetting;
 use App\Models\AdoptionApplication;
 use App\Models\GroomingRequest;
 use App\Models\Payment;
@@ -11,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class PaymentController extends Controller
 {
@@ -70,7 +72,9 @@ class PaymentController extends Controller
 
         $payment->load(['payable', 'user', 'verifier']);
 
-        return view('payments.show', compact('payment'));
+        $paymentSetting = PaymentSetting::where('is_active', true)->first();
+
+        return view('payments.show', compact('payment', 'paymentSetting'));
     }
 
     // Upload atau unggah ulang bukti transfer
@@ -237,6 +241,62 @@ class PaymentController extends Controller
 
         return back()->with('success', $message);
     }
+
+
+    // Riwayat pembayaran khusus adopter
+    public function history()
+    {
+        abort_unless(Auth::user()->role === 'adopter', 403);
+
+        $payments = Payment::where('user_id', Auth::id())
+            ->with([
+                'payable' => function (MorphTo $morphTo) {
+                    $morphTo->morphWith([
+                        AdoptionApplication::class => ['pet'],
+                        GroomingRequest::class => ['pet', 'shelter'],
+                    ]);
+                },
+            ])
+            ->latest()
+            ->paginate(10);
+
+        return view('payments.history', compact('payments'));
+    }
+
+    // Cetak bukti pembayaran PDF khusus adopter
+    public function receipt(Payment $payment)
+    {
+        abort_unless(
+            Auth::user()->role === 'adopter' &&
+            (int) Auth::id() === (int) $payment->user_id,
+            403
+        );
+
+        abort_unless(
+            $payment->status === 'verified',
+            403,
+            'Bukti pembayaran hanya tersedia setelah pembayaran diverifikasi.'
+        );
+
+        $payment->load([
+            'user',
+            'verifier',
+            'payable' => function (MorphTo $morphTo) {
+                $morphTo->morphWith([
+                    AdoptionApplication::class => ['pet'],
+                    GroomingRequest::class => ['pet', 'shelter'],
+                ]);
+            },
+        ]);
+
+        $pdf = Pdf::loadView('payments.receipt', compact('payment'))
+            ->setPaper('a4', 'portrait');
+
+        return $pdf->download(
+            'Bukti-Pembayaran-ADOPET-' . $payment->id . '.pdf'
+        );
+    }
+
 
     // Memastikan shelter hanya mengakses pembayaran miliknya
     private function authorizeShelterPayment(Payment $payment): void

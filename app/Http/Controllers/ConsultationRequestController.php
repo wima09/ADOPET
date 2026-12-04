@@ -52,6 +52,7 @@ class ConsultationRequestController extends Controller
 
         $consultations = $query->paginate(10)->withQueryString();
 
+
         return view('consultations.index', compact('consultations'));
     }
 
@@ -372,13 +373,8 @@ class ConsultationRequestController extends Controller
     // Hewan yang boleh dipilih untuk konsultasi
     private function selectablePets()
     {
-        return Pet::where(function ($query) {
-            $query->where('owner_id', Auth::id())
-                ->orWhere(function ($query) {
-                    $query->whereNull('owner_id')
-                        ->whereNotNull('shelter_id');
-                });
-        });
+        return Pet::where('owner_id', Auth::id())
+            ->where('status', 'diadopsi');
     }
 
     // Membuat daftar jam kosong dari jadwal praktik dokter

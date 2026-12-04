@@ -146,13 +146,13 @@
 
                     </div>
 
-                    {{-- TOMBOL BATAL --}}
-                    @if (in_array($item->status, ['pending', 'approved'], true))
+                    {{-- TOMBOL BATAL KONSULTASI --}}
+                    @if ($item->status === 'pending')
 
                         <div class="border-t border-gray-100 mt-5 pt-5">
 
                             <form action="{{ route('consultations.cancel', $item) }}"
-                                  method="POST">
+                                method="POST">
 
                                 @csrf
                                 @method('PATCH')
@@ -392,6 +392,40 @@
                             <p class="text-xs text-gray-500 mt-2">
                                 Tarif dapat disesuaikan oleh shelter sebelum kamu menyetujuinya.
                             </p>
+                        </div>
+                    @endif
+
+                    {{-- TOMBOL BATALKAN BOOKING GROOMING --}}
+                    @if (
+                        in_array($item->status, ['pending', 'priced'], true)
+                        && !$item->payments->contains(
+                            fn ($payment) => in_array($payment->status, ['pending', 'verified'], true)
+                        )
+                    )
+
+                        <div class="border-t border-gray-100 mt-5 pt-5">
+
+                            <form action="{{ route('grooming.cancel', $item) }}"
+                                method="POST">
+
+                                @csrf
+                                @method('PATCH')
+
+                                <button
+                                    type="submit"
+                                    onclick="return confirm('Apakah kamu yakin ingin membatalkan booking Grooming ini?')"
+                                    class="border border-red-500 text-red-600 px-5 py-3 rounded-lg font-semibold hover:bg-red-50 transition">
+
+                                    Batalkan Booking Grooming
+
+                                </button>
+
+                            </form>
+
+                            <p class="text-xs text-gray-500 mt-2">
+                                Booking hanya dapat dibatalkan sebelum pembayaran dibuat.
+                            </p>
+
                         </div>
 
                     @endif

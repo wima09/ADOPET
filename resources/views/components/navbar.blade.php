@@ -24,7 +24,7 @@
 
             <a href="{{ route('services') }}">Layanan</a>
 
-            <a href="{{ route('about') }}">Tentang Kami</a>
+            <a href="{{ url('/#tentang') }}">Tentang Kami</a>
 
             <div class="mobile-auth">
                 <a href="{{ route('login') }}" class="btn-outline">Masuk</a>

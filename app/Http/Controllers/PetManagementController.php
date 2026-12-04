@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AdoptionApplication;
+use App\Models\Payment;
 use App\Models\Pet;
 use App\Models\PetCategory;
 use App\Models\Shelter;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class PetManagementController extends Controller
@@ -122,10 +125,6 @@ class PetManagementController extends Controller
 
         $validated['shelter_id'] = $shelter->id;
 
-        unset($validated['shelter_id']);
-
-        $validated['shelter_id'] = $shelter->id;
-
         Pet::create($validated);
 
         return redirect()
@@ -214,7 +213,70 @@ class PetManagementController extends Controller
 
         $validated['shelter_id'] = $shelter->id;
 
-        $pet->update($validated);
+        DB::transaction(function () use ($pet, $validated) {
+
+            // Mengunci data hewan selama proses pembaruan.
+            $lockedPet = Pet::whereKey($pet->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            // Mengetahui status hewan sebelum diperbarui.
+            $wasAvailable = $lockedPet->status === 'tersedia';
+
+            // Jika hewan dikembalikan menjadi tersedia,
+            // lepaskan kepemilikan adopter sebelumnya.
+            if ($validated['status'] === 'tersedia') {
+                $validated['owner_id'] = null;
+            }
+
+            $lockedPet->update($validated);
+
+            // Proses sinkronisasi jika hewan dikembalikan menjadi tersedia.
+            if ($validated['status'] === 'tersedia') {
+
+                // Jika sebelumnya sudah tersedia, batalkan hanya approved.
+                // Jika sebelumnya tidak tersedia, batalkan pending dan approved.
+                $statusesToCancel = $wasAvailable
+                    ? ['approved']
+                    : ['pending', 'approved'];
+
+                $applications = AdoptionApplication::where(
+                    'pet_id',
+                    $lockedPet->id
+                )
+                    ->whereIn('status', $statusesToCancel)
+                    ->get();
+
+                $applicationIds = $applications->pluck('id');
+
+                if ($applicationIds->isNotEmpty()) {
+
+                    // Membatalkan pengajuan tanpa menghapus riwayat.
+                    AdoptionApplication::whereIn('id', $applicationIds)
+                        ->update([
+                            'status' => 'cancelled',
+                            'review_notes' => 'Pengajuan dibatalkan karena status hewan dikembalikan menjadi tersedia.',
+                            'reviewed_at' => now(),
+                            'updated_at' => now(),
+                        ]);
+
+                    // Menolak hanya pembayaran adopsi yang masih pending.
+                    // Pembayaran verified tidak akan diubah.
+                    Payment::where(
+                        'payable_type',
+                        (new AdoptionApplication())->getMorphClass()
+                    )
+                        ->whereIn('payable_id', $applicationIds)
+                        ->where('service_type', 'adoption')
+                        ->where('status', 'pending')
+                        ->update([
+                            'status' => 'rejected',
+                            'admin_notes' => 'Pembayaran dibatalkan karena pengajuan adopsi ditutup dan hewan dikembalikan menjadi tersedia.',
+                            'updated_at' => now(),
+                        ]);
+                }
+            }
+        });
 
         return redirect()
             ->route('management.pets.index')

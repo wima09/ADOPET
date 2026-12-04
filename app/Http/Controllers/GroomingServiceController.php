@@ -9,6 +9,11 @@ use Illuminate\Support\Facades\Auth;
 
 class GroomingServiceController extends Controller
 {
+    private function isAdmin(): bool
+    {
+        return Auth::user()->role === 'admin';
+    }
+
     private function getShelter(): Shelter
     {
         return Shelter::where('user_id', Auth::id())->firstOrFail();
@@ -16,31 +21,39 @@ class GroomingServiceController extends Controller
 
     public function index()
     {
-        abort_unless(Auth::user()->role === 'shelter', 403);
+        abort_unless(in_array(Auth::user()->role, ['admin', 'shelter']), 403);
 
-        $shelter = $this->getShelter();
+        $shelters = $this->isAdmin()
+            ? Shelter::orderBy('name')->get()
+            : collect();
 
-        $services = GroomingService::where('shelter_id', $shelter->id)
-            ->latest()
-            ->get();
+        $services = $this->isAdmin()
+            ? GroomingService::with('shelter')->latest()->get()
+            : GroomingService::where('shelter_id', $this->getShelter()->id)
+                ->with('shelter')
+                ->latest()
+                ->get();
 
-        return view('grooming.services', compact('services'));
+        return view('grooming.services', compact('services', 'shelters'));
     }
 
     public function store(Request $request)
     {
-        abort_unless(Auth::user()->role === 'shelter', 403);
+        abort_unless(in_array(Auth::user()->role, ['admin', 'shelter']), 403);
 
         $validated = $request->validate([
+            'shelter_id' => [$this->isAdmin() ? 'required' : 'nullable', 'exists:shelters,id'],
             'name' => ['required', 'string', 'max:150'],
             'description' => ['nullable', 'string', 'max:2000'],
             'price' => ['required', 'integer', 'min:1', 'max:100000000'],
         ]);
 
-        $shelter = $this->getShelter();
+        $shelterId = $this->isAdmin()
+            ? $validated['shelter_id']
+            : $this->getShelter()->id;
 
         GroomingService::create([
-            'shelter_id' => $shelter->id,
+            'shelter_id' => $shelterId,
             'name' => $validated['name'],
             'description' => $validated['description'] ?? null,
             'price' => $validated['price'],
@@ -52,11 +65,11 @@ class GroomingServiceController extends Controller
 
     public function update(Request $request, GroomingService $service)
     {
-        abort_unless(Auth::user()->role === 'shelter', 403);
+        abort_unless(in_array(Auth::user()->role, ['admin', 'shelter']), 403);
 
-        $shelter = $this->getShelter();
-
-        abort_unless($service->shelter_id === $shelter->id, 403);
+        if (!$this->isAdmin()) {
+            abort_unless($service->shelter_id === $this->getShelter()->id, 403);
+        }
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:150'],
@@ -72,11 +85,11 @@ class GroomingServiceController extends Controller
 
     public function destroy(GroomingService $service)
     {
-        abort_unless(Auth::user()->role === 'shelter', 403);
+        abort_unless(in_array(Auth::user()->role, ['admin', 'shelter']), 403);
 
-        $shelter = $this->getShelter();
-
-        abort_unless($service->shelter_id === $shelter->id, 403);
+        if (!$this->isAdmin()) {
+            abort_unless($service->shelter_id === $this->getShelter()->id, 403);
+        }
 
         $service->delete();
 

@@ -107,7 +107,9 @@
         @yield('content')
     @else
         <div class="min-h-screen bg-[#FAF5EC]">
-            @include('layouts.navigation')
+            @if (!request()->routeIs('payments.history'))
+                @include('layouts.navigation')
+            @endif
 
             @isset($header)
                 <header class="bg-white border-b border-[#E9E0D0]">
@@ -119,7 +121,11 @@
 
             <main>
                 @auth
-                    @unless (request()->routeIs('dashboard') || request()->is('pets'))
+                    @unless (
+                        request()->routeIs('dashboard') ||
+                        request()->is('pets') ||
+                        request()->is('adopsi')
+                    )
                         <div class="adopet-container pt-5">
                             <a href="{{ route('dashboard') }}"
                                 class="adopet-button-outline text-sm">
@@ -132,8 +138,11 @@
                 {{ $slot }}
             </main>
         </div>
-    @endif
+        @endif
 
-    @stack('scripts')
-</body>
+        {{-- FOOTER ADOPET --}}
+        @include('components.footer')
+
+        @stack('scripts')
+    </body>
 </html>

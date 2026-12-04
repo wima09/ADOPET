@@ -86,6 +86,7 @@
                             {{ $payment->payable->pet->name ?? 'Tidak diketahui' }}
                         </span>
                     </div>
+
                 @elseif ($payment->payable instanceof \App\Models\GroomingRequest)
                     <div class="flex justify-between gap-4 py-4">
                         <span class="text-sm text-gray-500">Nama Hewan</span>
@@ -111,14 +112,16 @@
                     <div class="flex justify-between gap-4 py-4">
                         <span class="text-sm text-gray-500">Tanggal Booking</span>
                         <span class="text-sm font-bold">
-                            {{ $payment->payable->booking_date->format('d/m/Y') }}
+                            {{ $payment->payable->booking_date
+                                ? \Carbon\Carbon::parse($payment->payable->booking_date)->format('d/m/Y')
+                                : '-' }}
                         </span>
                     </div>
 
                     <div class="flex justify-between gap-4 py-4">
                         <span class="text-sm text-gray-500">Waktu Booking</span>
                         <span class="text-sm font-bold">
-                            {{ substr($payment->payable->booking_time, 0, 5) }}
+                            {{ substr($payment->payable->booking_time ?? '', 0, 5) }}
                         </span>
                     </div>
 
@@ -134,7 +137,9 @@
 
                 <div class="flex justify-between gap-4 py-4">
                     <span class="text-sm text-gray-500">Metode Pembayaran</span>
-                    <span class="text-sm font-bold">Transfer Bank</span>
+                    <span class="text-sm font-bold">
+                        {{ $paymentSetting->payment_label ?? 'Belum tersedia' }}
+                    </span>
                 </div>
 
                 <div class="flex justify-between gap-4 py-4">
@@ -153,6 +158,48 @@
                 </p>
             </div>
 
+            {{-- QR CODE PEMBAYARAN --}}
+            @if (
+                $paymentSetting &&
+                $paymentSetting->is_active &&
+                $paymentSetting->qr_code_path
+            )
+                <div class="rounded-2xl border border-[#E9E0D0] bg-white p-6 text-center">
+                    <h3 class="text-lg font-bold text-[#2F5D3A]">
+                        QR Code Pembayaran
+                    </h3>
+
+                    <p class="text-sm text-gray-500 mt-2">
+                        Silakan scan QR Code berikut untuk melakukan pembayaran.
+                    </p>
+
+                    <div class="flex justify-center mt-5">
+                        <img
+                            src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($paymentSetting->qr_code_path) }}"
+                            alt="QR Code Pembayaran"
+                            class="w-full max-w-[280px] rounded-xl border border-[#E9E0D0] p-2"
+                        >
+                    </div>
+
+                    <p class="text-sm font-bold text-[#8B5E3C] mt-4">
+                        {{ $paymentSetting->payment_label }}
+                    </p>
+
+                    <p class="text-sm text-gray-500 mt-1">
+                        Pastikan nominal pembayaran sesuai dengan total transaksi.
+                    </p>
+                </div>
+            @else
+                <div class="rounded-xl border border-amber-200 bg-amber-50 p-4">
+                    <p class="text-sm font-semibold text-amber-800">
+                        QR Code pembayaran belum tersedia.
+                    </p>
+                    <p class="text-sm text-amber-700 mt-1">
+                        Silakan hubungi admin untuk mendapatkan informasi pembayaran.
+                    </p>
+                </div>
+            @endif
+
             @if ($payment->status === 'rejected')
                 <div class="rounded-xl bg-red-50 border border-red-200 p-4">
                     <p class="font-bold text-sm text-red-800">
@@ -170,16 +217,21 @@
                         Bukti Transfer Sebelumnya
                     </h3>
 
-                    <a href="{{ Storage::disk('public')->url($payment->proof_path) }}"
-                       target="_blank" rel="noopener noreferrer">
+                    <a
+                        href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($payment->proof_path) }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
                         <img
-                            src="{{ Storage::disk('public')->url($payment->proof_path) }}"
+                            src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($payment->proof_path) }}"
                             alt="Bukti pembayaran"
-                            class="w-full max-h-80 object-contain rounded-xl border border-[#E9E0D0] bg-white">
+                            class="w-full max-w-sm rounded-xl border border-[#E9E0D0]"
+                        >
                     </a>
                 </div>
             @endif
 
+            {{-- FORM UPLOAD BUKTI PEMBAYARAN --}}
             @if (
                 auth()->user()->role === 'adopter' &&
                 in_array($payment->status, ['pending', 'rejected'])
@@ -195,14 +247,20 @@
                         Format JPG, JPEG, atau PNG. Maksimal 2 MB.
                     </p>
 
-                    <form action="{{ route('payments.proof', $payment) }}"
-                          method="POST" enctype="multipart/form-data">
+                    <form
+                        action="{{ route('payments.proof', $payment) }}"
+                        method="POST"
+                        enctype="multipart/form-data"
+                    >
                         @csrf
 
-                        <input type="file" name="proof"
-                               accept=".jpg,.jpeg,.png,image/jpeg,image/png"
-                               required
-                               class="block w-full text-sm border border-[#E9E0D0] rounded-xl p-3 bg-white">
+                        <input
+                            type="file"
+                            name="proof"
+                            accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                            required
+                            class="block w-full text-sm border border-[#E9E0D0] rounded-xl p-3 bg-white"
+                        >
 
                         <button type="submit" class="adopet-button w-full mt-4">
                             Unggah Bukti Transfer

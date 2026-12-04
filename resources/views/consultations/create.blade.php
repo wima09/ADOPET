@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('title', 'Ajukan Konsultasi')
@@ -40,42 +41,69 @@
             <form action="{{ route('consultations.store') }}" method="POST">
                 @csrf
 
+                {{-- SUMBER HEWAN --}}
                 <div class="form-grid">
+
                     <div class="form-group form-full">
                         <label for="pet_source">Sumber Hewan *</label>
 
                         <select name="pet_source" id="pet_source" required>
-                            <option value="adopet" {{ old('pet_source', 'adopet') == 'adopet' ? 'selected' : '' }}>
-                                Hewan dari ADOPET
+                            <option value="">-- Pilih Sumber Hewan --</option>
+
+                            <option value="adopet"
+                                {{ old('pet_source', 'adopet') == 'adopet' ? 'selected' : '' }}>
+                                ADOPET (Hewan yang Sudah Diadopsi)
                             </option>
-                            <option value="external" {{ old('pet_source') == 'external' ? 'selected' : '' }}>
-                                Hewan dari Luar ADOPET
+
+                            <option value="external"
+                                {{ old('pet_source') == 'external' ? 'selected' : '' }}>
+                                Dari Luar ADOPET (Hewan Pribadi)
                             </option>
                         </select>
+
+                        @error('pet_source')
+                            <small>{{ $message }}</small>
+                        @enderror
                     </div>
 
+                    {{-- HEWAN DARI ADOPET --}}
                     <div class="form-group form-full" id="registered-pet-group">
-                        <label for="pet_id">Pilih Hewan *</label>
+                        <label for="pet_id">Pilih Hewan ADOPET *</label>
 
                         <select name="pet_id" id="pet_id">
                             <option value="">-- Pilih Hewan --</option>
 
-                            @foreach ($pets as $pet)
+                            @forelse ($pets as $pet)
                                 <option value="{{ $pet->id }}"
                                     {{ old('pet_id') == $pet->id ? 'selected' : '' }}>
                                     {{ $pet->name }}
                                     - {{ $pet->breed ?: 'Ras tidak diketahui' }}
                                 </option>
-                            @endforeach
+                            @empty
+                                <option value="" disabled>
+                                    Belum ada hewan yang diadopsi
+                                </option>
+                            @endforelse
                         </select>
 
                         @error('pet_id')
                             <small>{{ $message }}</small>
                         @enderror
+
+                        @if ($pets->isEmpty())
+                            <small>
+                                Akun kamu belum memiliki hewan ADOPET yang sudah diadopsi.
+                            </small>
+                        @endif
                     </div>
 
-                    <div class="form-group form-full" id="external-pet-group" style="display: none;">
+                    {{-- HEWAN DARI LUAR ADOPET --}}
+                    <div class="form-group form-full"
+                        id="external-pet-group"
+                        style="display: none;">
+
                         <label for="pet_type">Jenis Hewan *</label>
+
                         <input
                             type="text"
                             name="pet_type"
@@ -89,6 +117,7 @@
                         @enderror
 
                         <label for="pet_name">Nama Hewan (Opsional)</label>
+
                         <input
                             type="text"
                             name="pet_name"
@@ -101,19 +130,26 @@
                             <small>{{ $message }}</small>
                         @enderror
                     </div>
+
                 </div>
 
+                {{-- JENIS LAYANAN --}}
                 <div class="form-group form-full">
                     <label for="service_type">Pilih Layanan *</label>
 
                     <select name="service_type" id="service_type" required>
-                        <option value="consultation" {{ old('service_type', 'consultation') === 'consultation' ? 'selected' : '' }}>
+                        <option value="consultation"
+                            {{ old('service_type', 'consultation') === 'consultation' ? 'selected' : '' }}>
                             Konsultasi
                         </option>
-                        <option value="vaccination" {{ old('service_type') === 'vaccination' ? 'selected' : '' }}>
+
+                        <option value="vaccination"
+                            {{ old('service_type') === 'vaccination' ? 'selected' : '' }}>
                             Vaksinasi
                         </option>
-                        <option value="health_check" {{ old('service_type') === 'health_check' ? 'selected' : '' }}>
+
+                        <option value="health_check"
+                            {{ old('service_type') === 'health_check' ? 'selected' : '' }}>
                             Cek Kesehatan
                         </option>
                     </select>
@@ -123,7 +159,9 @@
                     @enderror
                 </div>
 
+                {{-- DOKTER, TANGGAL, JAM, DAN ALASAN --}}
                 <div class="form-grid">
+
                     <div class="form-group form-full">
                         <label for="doctor_id">Pilih Dokter *</label>
 
@@ -191,6 +229,7 @@
                             <small>{{ $message }}</small>
                         @enderror
                     </div>
+
                 </div>
 
                 <div class="adoption-consent">
@@ -218,175 +257,226 @@
 </section>
 
 <script>
-    (function () {
-        var serviceType = document.getElementById('service_type');
-        var doctor = document.getElementById('doctor_id');
-        var date = document.getElementById('consultation_date');
-        var time = document.getElementById('consultation_time');
-        var hint = document.getElementById('slot_hint');
-        var scheduleInfo = document.getElementById('doctor_schedule');
-        var petSource = document.getElementById('pet_source');
-        var registeredPetGroup = document.getElementById('registered-pet-group');
-        var externalPetGroup = document.getElementById('external-pet-group');
+(function () {
+    // =====================================
+    // ELEMEN SUMBER HEWAN
+    // =====================================
 
-        var petId = document.getElementById('pet_id');
-        var petType = document.getElementById('pet_type');
+    var petSource = document.getElementById('pet_source');
+    var registeredPetGroup = document.getElementById('registered-pet-group');
+    var externalPetGroup = document.getElementById('external-pet-group');
 
-        function updatePetSource() {
-            var isExternal = petSource.value === 'external';
+    var petId = document.getElementById('pet_id');
+    var petType = document.getElementById('pet_type');
+    var petName = document.getElementById('pet_name');
 
-            registeredPetGroup.style.display = isExternal ? 'none' : 'block';
-            externalPetGroup.style.display = isExternal ? 'block' : 'none';
+    function updatePetSource() {
+        var isExternal = petSource.value === 'external';
 
-            petId.required = !isExternal;
-            petId.disabled = isExternal;
+        registeredPetGroup.style.display = isExternal ? 'none' : 'block';
+        externalPetGroup.style.display = isExternal ? 'block' : 'none';
 
-            petType.required = isExternal;
-            petType.disabled = !isExternal;
+        petId.required = !isExternal;
+        petId.disabled = isExternal;
 
-            document.getElementById('pet_name').disabled = !isExternal;
-        }
+        petType.required = isExternal;
+        petType.disabled = !isExternal;
 
-        var oldTime = time.dataset.old || '';
-        var oldDoctor = @json(old('doctor_id'));
-        var slotsUrl = @json(route('consultations.slots'));
-        var schedules = @json($schedules);
+        petName.disabled = !isExternal;
+    }
 
-        var doctors = @json($doctors->map(function ($doctor) {
-            return [
-                'id' => $doctor->id,
-                'name' => $doctor->name,
-            ];
-        })->values());
+    petSource.addEventListener('change', updatePetSource);
 
-        function updateDoctors() {
-            var previousDoctor = doctor.value || String(oldDoctor || '');
+    // Jalankan saat halaman pertama kali dibuka
+    updatePetSource();
 
-            doctor.innerHTML = '<option value="">-- Pilih Dokter --</option>';
 
-            doctors.forEach(function (item) {
-                var doctorSchedules = schedules[item.id] || [];
+    // =====================================
+    // ELEMEN JADWAL DOKTER
+    // =====================================
 
-                var hasService = doctorSchedules.some(function (schedule) {
-                    return schedule.service_type === serviceType.value;
-                });
+    var serviceType = document.getElementById('service_type');
+    var doctor = document.getElementById('doctor_id');
+    var date = document.getElementById('consultation_date');
+    var time = document.getElementById('consultation_time');
 
-                if (hasService) {
-                    var option = document.createElement('option');
-                    option.value = item.id;
-                    option.textContent = item.name;
+    var hint = document.getElementById('slot_hint');
+    var scheduleInfo = document.getElementById('doctor_schedule');
 
-                    if (String(item.id) === String(previousDoctor)) {
-                        option.selected = true;
-                    }
+    var oldTime = time.dataset.old || '';
+    var oldDoctor = @json(old('doctor_id'));
 
-                    doctor.appendChild(option);
+    var slotsUrl = @json(route('consultations.slots'));
+    var schedules = @json($schedules);
+
+    var doctors = @json($doctors->map(function ($doctor) {
+        return [
+            'id' => $doctor->id,
+            'name' => $doctor->name,
+        ];
+    })->values());
+
+
+    // =====================================
+    // MENAMPILKAN DOKTER
+    // =====================================
+
+    function updateDoctors() {
+        var previousDoctor = doctor.value || String(oldDoctor || '');
+
+        doctor.innerHTML = '<option value="">-- Pilih Dokter --</option>';
+
+        doctors.forEach(function (item) {
+            var doctorSchedules = schedules[item.id] || [];
+
+            var hasService = doctorSchedules.some(function (schedule) {
+                return schedule.service_type === serviceType.value;
+            });
+
+            if (hasService) {
+                var option = document.createElement('option');
+
+                option.value = item.id;
+                option.textContent = item.name;
+
+                if (String(item.id) === String(previousDoctor)) {
+                    option.selected = true;
                 }
-            });
 
-            showSchedule();
-        }
-
-        function showSchedule() {
-            var list = schedules[doctor.value] || [];
-
-            list = list.filter(function (item) {
-                return item.service_type === serviceType.value;
-            });
-
-            if (!doctor.value) {
-                scheduleInfo.textContent = '';
-            } else if (list.length === 0) {
-                scheduleInfo.textContent = 'Dokter ini belum memiliki jadwal untuk layanan tersebut.';
-            } else {
-                var scheduleNames = list.map(function (item) {
-                    return item.schedule;
-                });
-
-                scheduleInfo.textContent = 'Jadwal praktik: ' + scheduleNames.join(', ');
+                doctor.appendChild(option);
             }
+        });
+
+        showSchedule();
+    }
+
+
+    // =====================================
+    // MENAMPILKAN JADWAL PRAKTIK
+    // =====================================
+
+    function showSchedule() {
+        var list = schedules[doctor.value] || [];
+
+        list = list.filter(function (item) {
+            return item.service_type === serviceType.value;
+        });
+
+        if (!doctor.value) {
+            scheduleInfo.textContent = '';
+        } else if (list.length === 0) {
+            scheduleInfo.textContent =
+                'Dokter ini belum memiliki jadwal untuk layanan tersebut.';
+        } else {
+            var scheduleNames = list.map(function (item) {
+                return item.schedule;
+            });
+
+            scheduleInfo.textContent =
+                'Jadwal praktik: ' + scheduleNames.join(', ');
+        }
+    }
+
+
+    // =====================================
+    // MEMUAT JAM KONSULTASI
+    // =====================================
+
+    function resetTime() {
+        time.innerHTML = '<option value="">-- Pilih Jam --</option>';
+        time.disabled = true;
+    }
+
+    function loadSlots() {
+        showSchedule();
+        resetTime();
+
+        if (!doctor.value || !date.value) {
+            hint.textContent =
+                'Pilih dokter dan tanggal untuk melihat jam yang tersedia.';
+            return;
         }
 
-        function resetTime() {
-            time.innerHTML = '<option value="">-- Pilih Jam --</option>';
-            time.disabled = true;
-        }
+        hint.textContent = 'Memuat jadwal...';
 
-        function loadSlots() {
-            showSchedule();
-            resetTime();
+        var url = slotsUrl
+            + '?doctor_id=' + encodeURIComponent(doctor.value)
+            + '&date=' + encodeURIComponent(date.value)
+            + '&service_type=' + encodeURIComponent(serviceType.value);
 
-            if (!doctor.value || !date.value) {
-                hint.textContent = 'Pilih dokter dan tanggal untuk melihat jam yang tersedia.';
+        fetch(url, {
+            headers: {
+                'Accept': 'application/json'
+            }
+        })
+        .then(function (response) {
+            if (!response.ok) {
+                throw new Error('Gagal memuat');
+            }
+
+            return response.json();
+        })
+        .then(function (data) {
+            if (data.slots.length === 0) {
+                hint.textContent =
+                    'Tidak ada jam tersedia pada tanggal tersebut. Coba tanggal lain.';
                 return;
             }
 
-            hint.textContent = 'Memuat jadwal...';
+            data.slots.forEach(function (slot) {
+                var option = document.createElement('option');
 
-            var url = slotsUrl
-                + '?doctor_id=' + encodeURIComponent(doctor.value)
-                + '&date=' + encodeURIComponent(date.value)
-                + '&service_type=' + encodeURIComponent(serviceType.value);
+                option.value = slot;
+                option.textContent = slot;
 
-            fetch(url, { headers: { 'Accept': 'application/json' } })
-                .then(function (response) {
-                    if (!response.ok) {
-                        throw new Error('Gagal memuat');
-                    }
-                    return response.json();
-                })
-                .then(function (data) {
-                    if (data.slots.length === 0) {
-                        hint.textContent = 'Tidak ada jam tersedia pada tanggal tersebut. Coba tanggal lain.';
-                        return;
-                    }
+                if (slot === oldTime) {
+                    option.selected = true;
+                }
 
-                    data.slots.forEach(function (slot) {
-                        var option = document.createElement('option');
-                        option.value = slot;
-                        option.textContent = slot;
+                time.appendChild(option);
+            });
 
-                        if (slot === oldTime) {
-                            option.selected = true;
-                        }
+            time.disabled = false;
 
-                        time.appendChild(option);
-                    });
-
-                    time.disabled = false;
-                    hint.textContent = data.slots.length + ' jam tersedia.';
-                })
-                .catch(function () {
-                    hint.textContent = 'Gagal memuat jadwal. Coba lagi.';
-                });
-        }
-
-        serviceType.addEventListener('change', function () {
-            oldDoctor = '';
-            oldTime = '';
-
-            updateDoctors();
-            loadSlots();
+            hint.textContent = data.slots.length + ' jam tersedia.';
+        })
+        .catch(function () {
+            hint.textContent = 'Gagal memuat jadwal. Coba lagi.';
         });
+    }
 
-        doctor.addEventListener('change', function () {
-            oldTime = '';
-            loadSlots();
-        });
 
-        date.addEventListener('change', function () {
-            oldTime = '';
-            loadSlots();
-        });
+    // =====================================
+    // EVENT LISTENER
+    // =====================================
 
-        petSource.addEventListener('change', updatePetSource);
-        updatePetSource();
-        
-        // Tampilkan dokter sesuai layanan saat halaman pertama kali dibuka
+    serviceType.addEventListener('change', function () {
+        oldDoctor = '';
+        oldTime = '';
+
         updateDoctors();
-
-        // Muat jam jika dokter dan tanggal sudah dipilih
         loadSlots();
-    })();
+    });
+
+    doctor.addEventListener('change', function () {
+        oldTime = '';
+        loadSlots();
+    });
+
+    date.addEventListener('change', function () {
+        oldTime = '';
+        loadSlots();
+    });
+
+
+    // =====================================
+    // INISIALISASI HALAMAN
+    // =====================================
+
+    updateDoctors();
+    loadSlots();
+
+})();
 </script>
+
 @endsection

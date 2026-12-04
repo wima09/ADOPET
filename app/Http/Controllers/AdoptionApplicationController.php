@@ -66,14 +66,101 @@ class AdoptionApplicationController extends Controller
         }
 
         $validated = $request->validate([
-            'full_name' => ['required', 'string', 'max:150'],
-            'phone' => ['required', 'string', 'max:30'],
-            'address' => ['required', 'string', 'max:255'],
-            'occupation' => ['required', 'string', 'max:100'],
-            'reason' => ['required', 'string', 'max:5000'],
-            'housing_condition' => ['required', 'string', 'max:5000'],
-            'experience' => ['required', 'string', 'max:5000'],
-            'commitment' => ['required', 'string', 'max:5000'],
+
+            'full_name' => [
+                'required',
+                'string',
+                'min:3',
+                'max:150',
+                'regex:/^(?=.*[aeiouAEIOU])[\pL\s.\'-]+$/u',
+            ],
+
+            'phone' => [
+                'required',
+                'regex:/^[0-9]{11,13}$/',
+            ],
+
+            'address' => [
+                'required',
+                'string',
+                'min:10',
+                'max:255',
+                'regex:/^(?=.*[aeiouAEIOU])(?=.*\pL)[\pL0-9\s.,!?;:\'"()\/-]+$/u',
+            ],
+
+            'occupation' => [
+                'required',
+                'string',
+                'min:2',
+                'max:100',
+                'regex:/^(?=.*[aeiouAEIOU])[\pL\s.,\'-]+$/u',
+            ],
+
+            'reason' => [
+                'required',
+                'string',
+                'min:10',
+                'max:5000',
+                'regex:/^(?=.*[aeiouAEIOU])(?=.*\pL)[\pL0-9\s.,!?;:\'"()\/-]+$/u',
+            ],
+
+            'housing_condition' => [
+                'required',
+                'string',
+                'min:10',
+                'max:5000',
+                'regex:/^(?=.*[aeiouAEIOU])(?=.*\pL)[\pL0-9\s.,!?;:\'"()\/-]+$/u',
+            ],
+
+            'experience' => [
+                'required',
+                'string',
+                'min:10',
+                'max:5000',
+                'regex:/^(?=.*[aeiouAEIOU])(?=.*\pL)[\pL0-9\s.,!?;:\'"()\/-]+$/u',
+            ],
+
+            'commitment' => [
+                'required',
+                'string',
+                'min:10',
+                'max:5000',
+                'regex:/^(?=.*[aeiouAEIOU])(?=.*\pL)[\pL0-9\s.,!?;:\'"()\/-]+$/u',
+            ],
+
+        ], [
+
+            'full_name.required' => 'Nama lengkap wajib diisi.',
+            'full_name.min' => 'Nama lengkap minimal 3 karakter.',
+            'full_name.regex' => 'Nama harus berupa nama yang wajar, menggunakan huruf dan memiliki huruf vokal. Simbol sembarangan tidak diperbolehkan.',
+
+            'phone.required' => 'Nomor HP wajib diisi.',
+            'phone.regex' => 'Nomor HP wajib terdiri dari 11 sampai 13 digit angka tanpa spasi atau simbol.',
+
+            'address.required' => 'Alamat wajib diisi.',
+            'address.min' => 'Alamat minimal 10 karakter.',
+            'address.max' => 'Alamat maksimal 255 karakter.',
+            'address.regex' => 'Alamat harus berisi teks yang wajar.',
+
+            'occupation.required' => 'Pekerjaan wajib diisi.',
+            'occupation.min' => 'Pekerjaan minimal 2 karakter.',
+            'occupation.regex' => 'Pekerjaan hanya boleh berisi huruf dan tanda baca yang wajar.',
+
+            'reason.required' => 'Alasan adopsi wajib diisi.',
+            'reason.min' => 'Alasan adopsi minimal 10 karakter.',
+            'reason.regex' => 'Alasan adopsi harus berisi kalimat yang dapat dibaca.',
+
+            'housing_condition.required' => 'Kondisi tempat tinggal wajib diisi.',
+            'housing_condition.min' => 'Kondisi tempat tinggal minimal 10 karakter.',
+            'housing_condition.regex' => 'Kondisi tempat tinggal harus diisi dengan penjelasan yang wajar.',
+
+            'experience.required' => 'Pengalaman memelihara hewan wajib diisi.',
+            'experience.min' => 'Pengalaman memelihara hewan minimal 10 karakter.',
+            'experience.regex' => 'Pengalaman memelihara hewan harus diisi dengan penjelasan yang wajar.',
+
+            'commitment.required' => 'Komitmen adopsi wajib diisi.',
+            'commitment.min' => 'Komitmen adopsi minimal 10 karakter.',
+            'commitment.regex' => 'Komitmen adopsi harus diisi dengan penjelasan yang wajar.',
         ]);
 
         if ($pet->status !== 'tersedia') {
@@ -141,6 +228,7 @@ class AdoptionApplicationController extends Controller
             ->where('adopter_id', Auth::id())
             ->latest()
             ->paginate(10);
+
         return view('adoptions.my', compact('applications'));
     }
 
@@ -163,6 +251,100 @@ class AdoptionApplicationController extends Controller
         $application->load(['pet', 'shelter']);
 
         return view('adoptions.show', compact('application'));
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Membatalkan Pengajuan Adopsi
+    |--------------------------------------------------------------------------
+    */
+
+    public function cancel(AdoptionApplication $application)
+    {
+        if (Auth::user()->role !== 'adopter') {
+            abort(403);
+        }
+
+        if ($application->adopter_id !== Auth::id()) {
+            abort(403);
+        }
+
+        try {
+            DB::transaction(function () use ($application) {
+
+                $pet = Pet::whereKey($application->pet_id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                $lockedApplication = AdoptionApplication::whereKey($application->id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                if ($lockedApplication->adopter_id !== Auth::id()) {
+                    abort(403);
+                }
+
+                if (!in_array($lockedApplication->status, ['pending', 'approved'])) {
+                    throw new \RuntimeException(
+                        'Pengajuan ini sudah tidak dapat dibatalkan.'
+                    );
+                }
+
+                $oldStatus = $lockedApplication->status;
+
+                if (
+                    $oldStatus === 'approved' &&
+                    $pet->status !== 'proses_adopsi'
+                ) {
+                    throw new \RuntimeException(
+                        'Pengajuan sudah disetujui dan adopsi sudah selesai atau berubah status. Hubungi shelter untuk bantuan.'
+                    );
+                }
+
+                $verifiedPayment = $lockedApplication->payments()
+                    ->where('service_type', 'adoption')
+                    ->where('status', 'verified')
+                    ->exists();
+
+                if ($verifiedPayment) {
+                    throw new \RuntimeException(
+                        'Pengajuan tidak dapat dibatalkan karena pembayaran sudah diverifikasi.'
+                    );
+                }
+
+                $lockedApplication->update([
+                    'status' => 'cancelled',
+                    'review_notes' => 'Pengajuan dibatalkan oleh adopter.',
+                    'reviewed_at' => now(),
+                ]);
+
+                $lockedApplication->payments()
+                    ->where('service_type', 'adoption')
+                    ->where('status', 'pending')
+                    ->update([
+                        'status' => 'rejected',
+                        'admin_notes' => 'Pembayaran dibatalkan karena adopter membatalkan pengajuan adopsi.',
+                        'updated_at' => now(),
+                    ]);
+
+                if (
+                    $oldStatus === 'approved' &&
+                    $pet->status === 'proses_adopsi'
+                ) {
+                    $pet->update([
+                        'status' => 'tersedia',
+                        'owner_id' => null,
+                    ]);
+                }
+            });
+
+        } catch (\RuntimeException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return redirect()
+            ->route('adoptions.my')
+            ->with('success', 'Pengajuan adopsi berhasil dibatalkan.');
     }
 
     /*
@@ -253,14 +435,18 @@ class AdoptionApplicationController extends Controller
 
     public function review(Request $request, AdoptionApplication $application)
     {
-        if (Auth::user()->role !== 'shelter') {
+        $role = Auth::user()->role;
+        
+        if (!in_array($role, ['admin', 'shelter'])) {
             abort(403);
         }
 
-        $shelter = Shelter::where('user_id', Auth::id())->firstOrFail();
+        if ($role === 'shelter') {
+            $shelter = Shelter::where('user_id', Auth::id())->firstOrFail();
 
-        if ($application->shelter_id !== $shelter->id) {
-            abort(403);
+            if ($application->shelter_id !== $shelter->id) {
+                abort(403);
+            }
         }
 
         $validated = $request->validate([
@@ -273,12 +459,10 @@ class AdoptionApplicationController extends Controller
                 $application,
                 $validated
             ) {
-                // Kunci data hewan
                 $pet = Pet::whereKey($application->pet_id)
                     ->lockForUpdate()
                     ->firstOrFail();
 
-                // Kunci data pengajuan
                 $lockedApplication = AdoptionApplication::whereKey($application->id)
                     ->lockForUpdate()
                     ->firstOrFail();
@@ -307,7 +491,6 @@ class AdoptionApplicationController extends Controller
 
                 $isFree = (int) $pet->adoption_fee === 0;
 
-                // Setujui pengajuan
                 $lockedApplication->update([
                     'status' => 'approved',
                     'review_notes' => $validated['review_notes'] ?? null,
@@ -315,17 +498,15 @@ class AdoptionApplicationController extends Controller
                 ]);
 
                 if ($isFree) {
-                    // Adopsi gratis langsung selesai
                     $pet->update([
                         'status' => 'diadopsi',
+                        'owner_id' => $lockedApplication->adopter_id,
                     ]);
                 } else {
-                    // Adopsi berbayar menunggu pembayaran
                     $pet->update([
                         'status' => 'proses_adopsi',
                     ]);
 
-                    // Cegah pembuatan tagihan ganda
                     $existingPayment = $lockedApplication->payments()
                         ->where('service_type', 'adoption')
                         ->first();
@@ -341,7 +522,6 @@ class AdoptionApplicationController extends Controller
                     }
                 }
 
-                // Tutup pengajuan lain untuk hewan yang sama
                 AdoptionApplication::where('pet_id', $pet->id)
                     ->where('id', '!=', $lockedApplication->id)
                     ->where('status', 'pending')

@@ -14,6 +14,7 @@ use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\GroomingRequestController;
 use App\Http\Controllers\GroomingServiceController;
 use App\Http\Controllers\IncomeReportController;
+use App\Http\Controllers\Admin\PaymentSettingController;
 
 // Halaman publik
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -75,7 +76,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/consultations/my', [ConsultationRequestController::class, 'myRequests'])->name('consultations.my');
     Route::patch('/consultations/{consultation}/cancel', [ConsultationRequestController::class, 'cancel'])->name('consultations.cancel');
 
-        // Pembayaran - Pengguna
+
+    // Riwayat pembayaran adopter
+    Route::get('/payments/history', [PaymentController::class, 'history'])
+        ->name('payments.history');
+
+    // Cetak bukti pembayaran PDF
+    Route::get('/payments/{payment}/receipt', [PaymentController::class, 'receipt'])
+        ->name('payments.receipt');
+
     Route::get('/payments/{payment}', [PaymentController::class, 'show'])
         ->name('payments.show');
 
@@ -88,6 +97,16 @@ Route::middleware('auth')->group(function () {
 
     Route::patch('/admin/payments/{payment}/verify', [PaymentController::class, 'verify'])
         ->name('admin.payments.verify');
+
+    // Pengaturan Barcode Pembayaran - Admin
+    Route::get('/admin/payment-settings', [PaymentSettingController::class, 'index'])
+        ->name('admin.payment-settings.index');
+
+    Route::put('/admin/payment-settings', [PaymentSettingController::class, 'update'])
+        ->name('admin.payment-settings.update');
+
+    Route::delete('/admin/payment-settings', [PaymentSettingController::class, 'destroy'])
+        ->name('admin.payment-settings.destroy');
 
     // Pembayaran - Shelter
     Route::get('/shelter/payments', [PaymentController::class, 'index'])
@@ -118,6 +137,19 @@ Route::middleware('auth')->group(function () {
 
     Route::patch('/shelter/grooming/{grooming}/status', [GroomingRequestController::class, 'updateStatus'])
         ->name('shelter.grooming.status');
+
+    // Kelola layanan Grooming - Admin
+    Route::get('/admin/grooming-services', [GroomingServiceController::class, 'index'])
+        ->name('admin.grooming-services.index');
+
+    Route::post('/admin/grooming-services', [GroomingServiceController::class, 'store'])
+        ->name('admin.grooming-services.store');
+
+    Route::put('/admin/grooming-services/{service}', [GroomingServiceController::class, 'update'])
+        ->name('admin.grooming-services.update');
+
+    Route::delete('/admin/grooming-services/{service}', [GroomingServiceController::class, 'destroy'])
+        ->name('admin.grooming-services.destroy');
         
     // Kelola layanan dan harga Grooming - Shelter
     Route::get('/shelter/grooming-services', [GroomingServiceController::class, 'index'])
@@ -138,6 +170,27 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/shelter/reports/income', [IncomeReportController::class, 'index'])
         ->name('shelter.reports.income');
+
+    Route::patch('/grooming/{grooming}/cancel', [GroomingRequestController::class, 'cancel'])
+        ->name('grooming.cancel');
+    
+    // Booking Grooming - Admin
+    Route::get('/admin/grooming', [GroomingRequestController::class, 'index'])
+        ->name('admin.grooming.index');
+
+    Route::patch('/admin/grooming/{grooming}/status', [GroomingRequestController::class, 'updateStatus'])
+        ->name('admin.grooming.status');
+
+    Route::patch('/admin/grooming/{grooming}/cancel', [GroomingRequestController::class, 'adminCancel'])
+        ->name('admin.grooming.cancel');
+
+    Route::delete('/admin/grooming/{grooming}', [GroomingRequestController::class, 'adminDestroy'])
+        ->name('admin.grooming.destroy');
+
+    Route::patch(
+        '/adoptions/{application}/cancel',
+        [AdoptionApplicationController::class, 'cancel']
+    )->name('adoptions.cancel');
 });
 
 require __DIR__ . '/auth.php';

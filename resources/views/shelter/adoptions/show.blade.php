@@ -97,7 +97,7 @@
 
             <hr>
 
-            @if($application->status === 'pending' && auth()->user()->role === 'shelter')
+            @if($application->status === 'pending' && in_array(auth()->user()->role, ['shelter', 'admin']))
 
                 <h3>Keputusan Pengajuan</h3>
 
@@ -166,7 +166,7 @@
                     <label>Status Keputusan</label>
 
                     <p>
-                        Pengajuan ini masih menunggu keputusan dari petugas shelter.
+                        Pengajuan ini masih menunggu keputusan dari admin atau petugas shelter.
                     </p>
 
                 </div>

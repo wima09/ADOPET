@@ -21,11 +21,6 @@ $statusLabels = [
 
         <div class="management-header">
             <div>
-                @if ($isDoctor)
-                    <a href="{{ route('dashboard') }}" class="back-link">
-                        &larr; Kembali ke Dashboard
-                    </a>
-                @endif
 
                 <span class="eyebrow">{{ $isDoctor ? 'ADOPET DOKTER' : 'ADOPET ADMIN' }}</span>
 
