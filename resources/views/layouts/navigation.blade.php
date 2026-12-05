@@ -42,33 +42,69 @@
                            class="px-4 py-2 rounded-full text-sm font-bold transition-all duration-200 flex items-center gap-1.5 {{ request()->routeIs('management.categories.*') ? 'bg-teal text-white shadow-sm' : 'text-slate-700 hover:bg-teal-light hover:text-teal-dark' }}">
                             <span>📂</span> Kategori
                         </a>
-                        <a href="{{ route('shelter.adoptions.index') }}"
-                           class="px-4 py-2 rounded-full text-sm font-bold transition-all duration-200 flex items-center gap-1.5 {{ request()->routeIs('shelter.adoptions.*') ? 'bg-teal text-white shadow-sm' : 'text-slate-700 hover:bg-teal-light hover:text-teal-dark' }}">
-                            <span>📋</span> Pengajuan Adopsi
-                        </a>
+                        
                         <a href="{{ route('admin.grooming-services.index') }}"
                            class="px-4 py-2 rounded-full text-sm font-bold transition-all duration-200 flex items-center gap-1.5 {{ request()->routeIs('grooming-services.*') ? 'bg-teal text-white shadow-sm' : 'text-slate-700 hover:bg-teal-light hover:text-teal-dark' }}">
-                            <span>✂️</span> Layanan
+                            <span>✂️</span> Layanan Grooming
                         </a>
-                        <!-- Dropdown Keuangan & Pengaturan Admin -->
+
+                        <!-- Dropdown Pemantauan, Keuangan & Pengaturan Admin -->
                         <div class="relative" x-data="{ adminMore: false }">
                             <button @click="adminMore = !adminMore" @click.away="adminMore = false"
                                     class="px-4 py-2 rounded-full text-sm font-bold text-slate-700 hover:bg-teal-light hover:text-teal-dark transition-all duration-200 flex items-center gap-1">
                                 <span>⚙️</span> Lainnya
-                                <svg class="w-4 h-4 transition-transform" :class="{'rotate-180': adminMore}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                                <svg class="w-4 h-4 transition-transform" :class="{'rotate-180': adminMore}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                                </svg>
                             </button>
-                            <div x-show="adminMore" x-transition class="absolute left-0 mt-2 w-52 rounded-2xl shadow-lg bg-white border border-cream-dark py-2 z-50" style="display: none;">
+
+                            <div x-show="adminMore" x-transition
+                                class="absolute left-0 mt-2 w-60 rounded-2xl shadow-lg bg-white border border-cream-dark py-2 z-50"
+                                style="display: none;">
+
+                                <!-- Pemantauan Semua Layanan -->
+                                <div class="px-4 py-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+                                    Pemantauan Layanan
+                                </div>
+
+                                <a href="{{ route('shelter.adoptions.index') }}"
+                                class="block px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-cream hover:text-teal">
+                                    🐾 Pantau Pengajuan Adopsi
+                                </a>
+
+                                <a href="{{ route('admin.grooming.index') }}"
+                                class="block px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-cream hover:text-teal">
+                                    ✂️ Pantau Booking Grooming
+                                </a>
+
+                                <a href="{{ route('consultations.index') }}"
+                                class="block px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-cream hover:text-teal">
+                                    🩺 Pantau Konsultasi
+                                </a>
+
+                                <div class="border-t border-cream-dark my-2"></div>
+
+                                <!-- Keuangan & Pengaturan -->
+                                <div class="px-4 py-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+                                    Keuangan & Pengaturan
+                                </div>
+
                                 @if(Route::has('admin.reports.income'))
                                     <a href="{{ route('admin.reports.income') }}"
                                     class="block px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-cream hover:text-teal">
                                         Rekap Penghasilan
                                     </a>
                                 @endif
+
                                 @if(Route::has('admin.payment-settings.index'))
-                                    <a href="{{ route('admin.payment-settings.index') }}" class="block px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-cream hover:text-teal">Pengaturan Pembayaran</a>
+                                    <a href="{{ route('admin.payment-settings.index') }}"
+                                    class="block px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-cream hover:text-teal">
+                                        Pengaturan Pembayaran
+                                    </a>
                                 @endif
                             </div>
                         </div>
+  
 
                     @elseif($role === 'shelter')
                         <a href="{{ route('management.pets.index') }}"
