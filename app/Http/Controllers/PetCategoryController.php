@@ -90,20 +90,32 @@ class PetCategoryController extends Controller
     }
 
     // Hapus kategori
+
     public function destroy(PetCategory $category)
     {
         $this->checkAdmin();
 
-        if ($category->pets()->exists()) {
+        // Periksa semua hewan, termasuk yang sudah soft delete.
+        $hasPets = $category->pets()
+            ->withTrashed()
+            ->exists();
+
+        // Cegah penghapusan kategori jika masih digunakan.
+        if ($hasPets) {
             return redirect()
                 ->route('management.categories.index')
-                ->with('error', 'Kategori tidak dapat dihapus karena masih digunakan oleh data hewan.');
+                ->with(
+                    'error',
+                    'Kategori tidak dapat dihapus karena masih terhubung dengan data hewan. Pindahkan hewan ke kategori lain terlebih dahulu.'
+                );
         }
 
+        // Hapus kategori jika benar-benar tidak digunakan.
         $category->delete();
 
         return redirect()
             ->route('management.categories.index')
             ->with('success', 'Kategori berhasil dihapus.');
     }
+
 }

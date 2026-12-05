@@ -58,8 +58,11 @@
                                 <svg class="w-4 h-4 transition-transform" :class="{'rotate-180': adminMore}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                             </button>
                             <div x-show="adminMore" x-transition class="absolute left-0 mt-2 w-52 rounded-2xl shadow-lg bg-white border border-cream-dark py-2 z-50" style="display: none;">
-                                @if(Route::has('income-reports.index'))
-                                    <a href="{{ route('income-reports.index') }}" class="block px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-cream hover:text-teal">Laporan Pendapatan</a>
+                                @if(Route::has('admin.reports.income'))
+                                    <a href="{{ route('admin.reports.income') }}"
+                                    class="block px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-cream hover:text-teal">
+                                        Rekap Penghasilan
+                                    </a>
                                 @endif
                                 @if(Route::has('admin.payment-settings.index'))
                                     <a href="{{ route('admin.payment-settings.index') }}" class="block px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-cream hover:text-teal">Pengaturan Pembayaran</a>
@@ -82,15 +85,22 @@
                                 <span>✂️</span> Permintaan Grooming
                             </a>
                         @endif
+                        @if(Route::has('shelter.reports.income'))
+                            <a href="{{ route('shelter.reports.income') }}"
+                            class="px-4 py-2 rounded-full text-sm font-bold transition-all duration-200 flex items-center gap-1.5 {{ request()->routeIs('shelter.reports.income') ? 'bg-teal text-white shadow-sm' : 'text-slate-700 hover:bg-teal-light hover:text-teal-dark' }}">
+                                <span>💰</span> Rekap Penghasilan
+                            </a>
+                        @endif
 
                     @elseif($role === 'doctor')
                         <a href="{{ route('doctor.availabilities.index') }}"
-                           class="px-4 py-2 rounded-full text-sm font-bold transition-all duration-200 flex items-center gap-1.5 {{ request()->routeIs('doctor.availabilities.*') ? 'bg-teal text-white shadow-sm' : 'text-slate-700 hover:bg-teal-light hover:text-teal-dark' }}">
+                            class="px-4 py-2 rounded-full text-sm font-bold transition-all duration-200 flex items-center gap-1.5 {{ request()->routeIs('doctor.availabilities.*') ? 'bg-teal text-white shadow-sm' : 'text-slate-700 hover:bg-teal-light hover:text-teal-dark' }}">
                             <span>🗓️</span> Jadwal Praktik
                         </a>
-                        @if(Route::has('doctor.consultations.index'))
-                            <a href="{{ route('doctor.consultations.index') }}"
-                               class="px-4 py-2 rounded-full text-sm font-bold transition-all duration-200 flex items-center gap-1.5 {{ request()->routeIs('doctor.consultations.*') ? 'bg-teal text-white shadow-sm' : 'text-slate-700 hover:bg-teal-light hover:text-teal-dark' }}">
+
+                        @if(Route::has('consultations.index'))
+                            <a href="{{ route('consultations.index') }}"
+                                class="px-4 py-2 rounded-full text-sm font-bold transition-all duration-200 flex items-center gap-1.5 {{ request()->routeIs('consultations.index') ? 'bg-teal text-white shadow-sm' : 'text-slate-700 hover:bg-teal-light hover:text-teal-dark' }}">
                                 <span>🩺</span> Permintaan Konsultasi
                             </a>
                         @endif
@@ -109,7 +119,7 @@
                             </a>
                         @endif
 
-                        <a href="{{ route('consultations.my') }}"
+                        <a href="{{ route('consultations.create') }}"
                            class="px-4 py-2 rounded-full text-sm font-bold transition-all duration-200 flex items-center gap-1.5 {{ request()->routeIs('consultations.*') ? 'bg-teal text-white shadow-sm' : 'text-slate-700 hover:bg-teal-light hover:text-teal-dark' }}">
                             <span>🩺</span> Konsultasi Dokter
                         </a>
@@ -127,6 +137,10 @@
                                  class="absolute left-0 mt-2 w-56 rounded-2xl shadow-lg bg-white border border-cream-dark py-2 z-50" style="display: none;">
                                 <a href="{{ route('adoptions.my') }}" class="block px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-cream hover:text-teal">
                                     Riwayat Pengajuan Adopsi
+                                </a>
+                                <a href="{{ route('grooming.my') }}"
+                                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-cream">
+                                    Riwayat Layanan
                                 </a>
                                 <a href="{{ route('consultations.my') }}" class="block px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-cream hover:text-teal">
                                     Riwayat Konsultasi

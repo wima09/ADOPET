@@ -262,8 +262,6 @@ class PetManagementController extends Controller
             ->with('success', 'Hewan berhasil dihapus dari katalog.');
     }
 
-
-
     /**
      * Memastikan shelter hanya mengakses hewan miliknya.
      */

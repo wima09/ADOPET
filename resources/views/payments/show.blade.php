@@ -5,7 +5,7 @@
 
 @section('content')
 <div class="min-h-screen bg-[#F8F0E0] py-10">
-    <div class="adopet-container max-w-3xl">
+    <div class="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
 
         <div class="mt-6 mb-6">
             <p class="text-sm font-bold text-[#C8352E] uppercase tracking-wider">
