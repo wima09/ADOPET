@@ -79,9 +79,9 @@
                            class="px-4 py-2 rounded-full text-sm font-bold transition-all duration-200 flex items-center gap-1.5 {{ request()->routeIs('shelter.adoptions.*') ? 'bg-teal text-white shadow-sm' : 'text-slate-700 hover:bg-teal-light hover:text-teal-dark' }}">
                             <span>📋</span> Pengajuan Masuk
                         </a>
-                        @if(Route::has('grooming-requests.index'))
-                            <a href="{{ route('grooming-requests.index') }}"
-                               class="px-4 py-2 rounded-full text-sm font-bold transition-all duration-200 flex items-center gap-1.5 {{ request()->routeIs('grooming-requests.*') ? 'bg-teal text-white shadow-sm' : 'text-slate-700 hover:bg-teal-light hover:text-teal-dark' }}">
+                        @if(Route::has('shelter.grooming.index'))
+                            <a href="{{ route('shelter.grooming.index') }}"
+                            class="px-4 py-2 rounded-full text-sm font-bold transition-all duration-200 flex items-center gap-1.5 {{ request()->routeIs('shelter.grooming.*') ? 'bg-teal text-white shadow-sm' : 'text-slate-700 hover:bg-teal-light hover:text-teal-dark' }}">
                                 <span>✂️</span> Permintaan Grooming
                             </a>
                         @endif
@@ -112,9 +112,9 @@
                             <span>🐕</span> Adopsi
                         </a>
 
-                        @if(Route::has('grooming.index'))
-                            <a href="{{ route('grooming.index') }}"
-                               class="px-4 py-2 rounded-full text-sm font-bold transition-all duration-200 flex items-center gap-1.5 {{ request()->routeIs('grooming.*') ? 'bg-teal text-white shadow-sm' : 'text-slate-700 hover:bg-teal-light hover:text-teal-dark' }}">
+                        @if(Route::has('grooming.create'))
+                            <a href="{{ route('grooming.create') }}"
+                            class="px-4 py-2 rounded-full text-sm font-bold transition-all duration-200 flex items-center gap-1.5 {{ request()->routeIs('grooming.create') ? 'bg-teal text-white shadow-sm' : 'text-slate-700 hover:bg-teal-light hover:text-teal-dark' }}">
                                 <span>✂️</span> Layanan
                             </a>
                         @endif
